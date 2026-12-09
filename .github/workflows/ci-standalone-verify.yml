@@ -1,0 +1,42 @@
+name: Standalone verification
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NODE_OPTIONS: --max-old-space-size=6144
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: false
+          lfs: true
+          persist-credentials: false
+      - name: Check standalone source
+        run: |
+          git lfs fsck
+          bash scripts/check-standalone-source.sh
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @webstudio-is/sdk-components-animation exec playwright install --with-deps chromium
+      - run: pnpm --filter @webstudio-is/sdk-components-animation build
+      - run: pnpm --filter @webstudio-is/sdk-components-animation typecheck
+      - run: pnpm --filter @webstudio-is/sdk-components-animation test
+      - run: pnpm --filter @webstudio-is/builder exec vitest run --project core-server app/services/trpc.server.test.ts
+      - run: pnpm --filter webstudio run pretest
+      - run: pnpm --filter webstudio exec vitest run src/commands/sync.test.ts src/preview-server/server.test.ts
+      - run: pnpm exec oxlint --deny-warnings packages/sdk-components-animation
+      - run: pnpm exec oxfmt --check packages/sdk-components-animation
+      - run: docker compose --env-file .env.example -f docker-compose.local.yml config --quiet

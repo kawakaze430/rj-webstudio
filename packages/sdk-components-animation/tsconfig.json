@@ -1,0 +1,13 @@
+{
+  "extends": "@webstudio-is/tsconfig/base.json",
+  "include": [
+    "src",
+    "../sdk/src/schema/animation-schema.ts",
+    "../../@types/**/*.d.ts"
+  ],
+  "compilerOptions": {
+    "target": "ESNext",
+    "types": ["react/experimental", "react-dom/experimental", "@types/node"],
+    "rootDir": "../.."
+  }
+}

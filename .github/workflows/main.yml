@@ -1,0 +1,222 @@
+name: Main workflow
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.number || github.sha }}
+  cancel-in-progress: true
+
+env:
+  NODE_OPTIONS: --max-old-space-size=6144
+
+permissions:
+  contents: read # to fetch code (actions/checkout)
+
+jobs:
+  ssg-artifact:
+    if: (github.repository == 'webstudio-is/webstudio' || github.event_name == 'workflow_dispatch')
+    name: Packaged SSG Assets build
+    timeout-minutes: 7
+    runs-on: ubuntu-latest
+    environment:
+      name: development
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+
+      - uses: ./.github/actions/ci-setup
+
+      - name: Build packaged SSG fixture
+        run: pnpm --filter webstudio test:ssg-package
+
+  tests:
+    if: (github.repository == 'webstudio-is/webstudio' || github.event_name == 'workflow_dispatch')
+    name: tests (${{ matrix.environment }}, ${{ matrix.suite.name }})
+    timeout-minutes: ${{ (matrix.suite.name == 'builder-app' || matrix.suite.name == 'packages') && 12 || 7 }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        environment:
+          - empty
+          - development
+        suite:
+          - name: packages
+            script: test:packages
+            browsers: chromium-firefox
+          - name: cli
+            script: test:cli
+            browsers: none
+          - name: builder-core
+            script: test:builder:core
+            browsers: chromium
+          - name: builder-app
+            script: test:builder:app
+            browsers: chromium
+    environment:
+      name: ${{ matrix.environment }}
+    env:
+      DATABASE_URL: postgres://
+      AUTH_SECRET: test
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - uses: ./.github/actions/test-suite
+        with:
+          script: ${{ matrix.suite.script }}
+          browsers: ${{ matrix.suite.browsers }}
+
+  checks:
+    timeout-minutes: 25
+
+    env:
+      DATABASE_URL: postgres://
+      AUTH_SECRET: test
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Pnpm install
+        run: |
+          pnpm install --frozen-lockfile
+
+      - run: |
+          pnpm oxfmt --check
+
+      - name: Lint
+        run: |
+          pnpm lint
+
+      - name: Package boundaries
+        run: |
+          pnpm check:package-boundaries
+
+      - name: Generated API contracts
+        run: |
+          pnpm check:generated-api
+
+      - name: Generated CLI docs
+        run: |
+          pnpm check:generated-docs
+
+      - name: Typecheck
+        run: |
+          pnpm -r typecheck
+
+  check-size:
+    if: (github.repository == 'webstudio-is/webstudio' || github.event_name == 'workflow_dispatch')
+    timeout-minutes: 7
+
+    runs-on: ubuntu-latest
+
+    environment:
+      name: development
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+
+      - uses: ./.github/actions/ci-setup
+
+      - run: pnpm --filter "{./fixtures/*}..." build
+
+      - run: pnpm check:fixture-sizes
+
+  builder-e2e-build:
+    if: (github.repository == 'webstudio-is/webstudio' || github.event_name == 'workflow_dispatch')
+    name: builder-e2e build
+    timeout-minutes: 7
+
+    runs-on: ubuntu-latest
+
+    environment:
+      name: development
+
+    outputs:
+      shards: ${{ steps.build.outputs.shards }}
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - id: build
+        uses: ./.github/actions/builder-e2e-build
+
+  supabase-migrations:
+    if: (github.repository == 'webstudio-is/webstudio' || github.event_name == 'workflow_dispatch')
+    name: Supabase migrations
+    timeout-minutes: 7
+    runs-on: ubuntu-latest
+    environment:
+      name: empty
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - uses: ./.github/actions/ci-setup
+        with:
+          run-scripts: "true"
+
+      - name: Apply migrations to Supabase PostgreSQL
+        run: pnpm --filter @webstudio-is/builder e2e:supabase-migrations
+
+  builder-e2e:
+    if: (github.repository == 'webstudio-is/webstudio' || github.event_name == 'workflow_dispatch')
+    needs: builder-e2e-build
+    name: builder-e2e (${{ matrix.shard }})
+    timeout-minutes: 12
+
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard:
+          - shard-1
+          - shard-2
+          - shard-3
+          - shard-4
+          - shard-5
+
+    permissions:
+      contents: read
+      actions: read
+
+    environment:
+      name: development
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - uses: ./.github/actions/builder-e2e-shard
+        with:
+          shard: ${{ matrix.shard }}

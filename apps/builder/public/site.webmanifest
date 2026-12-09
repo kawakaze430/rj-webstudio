@@ -1,0 +1,8 @@
+{
+  "name": "RJ Webstudio",
+  "short_name": "RJ Webstudio",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#263758"
+}

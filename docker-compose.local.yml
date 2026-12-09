@@ -1,0 +1,133 @@
+name: rj-webstudio
+
+x-app: &app
+  image: rj-webstudio:local
+  build:
+    context: .
+    dockerfile: Dockerfile.local
+
+x-database: &database
+  DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?Generate a local .env first}@db:5432/rj_webstudio
+  DIRECT_URL: postgresql://postgres:${POSTGRES_PASSWORD:?Generate a local .env first}@db:5432/rj_webstudio
+
+services:
+  db:
+    build:
+      context: .
+      dockerfile: apps/builder/backend/postgres/Dockerfile.local
+    environment:
+      POSTGRES_DB: rj_webstudio
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Generate a local .env first}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${PGPORT:-54325}:5432"
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -h 127.0.0.1 -U postgres -d rj_webstudio"]
+      interval: 2s
+      timeout: 2s
+      retries: 45
+
+  migrate:
+    <<: *app
+    command: [pnpm, --filter, "@webstudio-is/prisma-client", migrations, migrate]
+    environment: *database
+    depends_on:
+      db:
+        condition: service_healthy
+
+  postgrest:
+    image: postgrest/postgrest:v12.2.12
+    environment:
+      PGRST_DB_URI: postgresql://postgres:${POSTGRES_PASSWORD:?Generate a local .env first}@db:5432/rj_webstudio
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: rj_builder_api
+      PGRST_SERVER_PORT: 3000
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${POSTGREST_PORT:-54326}:3000"
+
+  storage:
+    image: rustfs/rustfs:1.0.0-beta.4
+    environment:
+      RUSTFS_VOLUMES: /data
+      RUSTFS_CONSOLE_ENABLE: "false"
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY_ID:?Generate a local .env first}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_ACCESS_KEY:?Generate a local .env first}
+    volumes:
+      - storage:/data
+    ports:
+      - "127.0.0.1:${S3_PORT:-9000}:9000"
+
+  storage-init:
+    image: amazon/aws-cli:2.27.41
+    depends_on: [storage]
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?Generate a local .env first}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?Generate a local .env first}
+      S3_BUCKET: ${S3_BUCKET:-rj-webstudio}
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_EC2_METADATA_DISABLED: "true"
+      NO_PROXY: storage,localhost,127.0.0.1
+      no_proxy: storage,localhost,127.0.0.1
+    entrypoint: [/bin/sh, -ec]
+    command:
+      - |
+        for attempt in $$(seq 1 30); do
+          if aws --endpoint-url http://storage:9000 s3api head-bucket --bucket "$$S3_BUCKET" 2>/dev/null ||
+             aws --endpoint-url http://storage:9000 s3api create-bucket --bucket "$$S3_BUCKET"; then
+            exit 0
+          fi
+          sleep 2
+        done
+        exit 1
+
+  rj-webstudio:
+    <<: *app
+    environment:
+      <<: *database
+      PORT: "5173"
+      HOST: 0.0.0.0
+      DEV_LOGIN: "true"
+      AUTH_SECRET: ${AUTH_SECRET:?Generate a local .env first}
+      POSTGREST_URL: http://postgrest:3000
+      EMAIL_SERVICE_URL: ${EMAIL_SERVICE_URL:-}
+      TRPC_SERVER_API_TOKEN: ${TRPC_SERVER_API_TOKEN:?Generate a local .env first}
+      DEPLOYMENT_BUILDER_ORIGIN: http://127.0.0.1:5173
+      DEPLOYMENT_LOCAL_DIR: /app/deployments
+      PUBLISHER_HOST: ${PUBLISHER_HOST:-localhost:8787}
+      S3_ENDPOINT: http://storage:9000
+      S3_REGION: us-east-1
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?Generate a local .env first}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?Generate a local .env first}
+      S3_BUCKET: ${S3_BUCKET:-rj-webstudio}
+      FEATURE_FLAGS: "*"
+      PLANS: ${PLANS:?Use the standalone plan in .env.example}
+    ports:
+      - "127.0.0.1:${BUILDER_PORT:-5173}:5173"
+    volumes:
+      - deployments:/app/deployments
+    depends_on:
+      postgrest:
+        condition: service_started
+      storage-init:
+        condition: service_completed_successfully
+
+  publisher:
+    <<: *app
+    working_dir: /app/apps/builder
+    command: [node, scripts/local-publisher.mjs]
+    environment:
+      DEPLOYMENT_LOCAL_DIR: /app/deployments
+      PUBLISHER_BIND: 0.0.0.0
+    ports:
+      - "127.0.0.1:${PUBLISHER_PORT:-8787}:8787"
+    volumes:
+      - deployments:/app/deployments:ro
+
+volumes:
+  postgres:
+  storage:
+  deployments:

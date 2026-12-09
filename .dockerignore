@@ -1,0 +1,14 @@
+.git
+**/node_modules
+**/.cache
+**/.turbo
+**/.vercel
+**/.webstudio/deployments
+**/dist
+**/build
+**/.env
+**/.env.*local
+**/.env.development
+**/*.pem
+
+packages/*/lib

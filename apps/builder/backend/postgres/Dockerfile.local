@@ -1,0 +1,12 @@
+FROM postgres:16-bookworm
+# pgTAP is a SQL-only extension. Install Debian's signed package contents into
+# the active PostgreSQL extension directory without installing a second server.
+RUN rm -f /etc/apt/sources.list.d/pgdg.list /etc/apt/sources.list.d/pgdg.sources \
+    && apt-get update \
+    && cd /tmp \
+    && apt-get download postgresql-15-pgtap \
+    && dpkg-deb -x postgresql-15-pgtap_*.deb pgtap \
+    && mkdir -p "$(pg_config --sharedir)/extension" \
+    && cp pgtap/usr/share/postgresql/15/extension/pgtap* "$(pg_config --sharedir)/extension/" \
+    && rm -rf /var/lib/apt/lists/* pgtap postgresql-15-pgtap_*.deb
+COPY --chmod=0644 apps/builder/backend/postgres/init-local.sql /docker-entrypoint-initdb.d/

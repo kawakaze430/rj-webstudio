@@ -1,0 +1,94 @@
+name: Build Builder E2E prerequisites
+
+description: Build the Builder and package its E2E schema and dependencies.
+
+inputs:
+
+outputs:
+  shards:
+    description: Filename-derived E2E shard matrix.
+    value: ${{ steps.shards.outputs.value }}
+
+runs:
+  using: composite
+  steps:
+
+    - uses: ./.github/actions/ci-setup
+
+    - name: Discover shards
+      id: shards
+      shell: bash
+      run: |
+        shards=$(pnpm --dir apps/builder exec tsx ./e2e/print-shards.ts)
+        SHARDS="$shards" node -e '
+          const shards = JSON.parse(process.env.SHARDS);
+          if (shards.length !== 5 || shards.some(({ shard, partition }, index) =>
+            shard !== `shard-${index + 1}` || partition !== "")) {
+            throw new Error("Builder E2E shard matrix changed; update the workflow matrix before running CI.");
+          }
+        '
+        echo "value=$shards" >> "$GITHUB_OUTPUT"
+
+    - name: Identify Builder build inputs
+      id: build-key
+      shell: bash
+      run: |
+        hash=$(bash .github/actions/builder-e2e-build/build-input-hash.sh)
+        echo "hash=$hash" >> "$GITHUB_OUTPUT"
+
+    - name: Cache Builder build
+      id: build-cache
+      uses: actions/cache@v5
+      with:
+        path: |
+          apps/builder/build/server
+          apps/builder/build/client/assets
+          packages/*/lib
+        key: builder-e2e-build-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.build-key.outputs.hash }}
+
+    - name: Build Builder
+      if: steps.build-cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: pnpm --filter @webstudio-is/builder build
+
+    - name: Build generated React Router components
+      if: steps.build-cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: pnpm --filter @webstudio-is/sdk-components-react-router build
+
+    - name: Check Builder build
+      shell: bash
+      env:
+        BUILD_INPUT_HASH: ${{ steps.build-key.outputs.hash }}
+      run: |
+        test -d apps/builder/build/server
+        test -d apps/builder/build/client/assets
+        test -f packages/sdk-components-react-router/lib/components.js
+        printf '%s\n' "$BUILD_INPUT_HASH" > apps/builder/build/e2e-build-input-hash
+
+    - name: Identify schema snapshot
+      id: schema
+      shell: bash
+      run: |
+        ROOT_DIR="$PWD"
+        source apps/builder/backend/lib.sh
+        echo "fingerprint=$(builder_backend_schema_fingerprint)" >> "$GITHUB_OUTPUT"
+
+    - name: Check schema snapshot
+      shell: bash
+      run: |
+        test -s "apps/builder/e2e/schema/schema-${{ steps.schema.outputs.fingerprint }}.sql" || {
+          echo "Generate and commit the Builder E2E schema with pnpm e2e:builder:refresh-schema-cache" >&2
+          exit 1
+        }
+
+    - name: Upload prerequisites
+      uses: actions/upload-artifact@v6
+      with:
+        name: builder-e2e-build
+        retention-days: 7
+        path: |
+          apps/builder/build/e2e-build-input-hash
+          apps/builder/build/server
+          apps/builder/build/client/assets
+          packages/*/lib
