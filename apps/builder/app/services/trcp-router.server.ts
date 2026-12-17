@@ -11,6 +11,7 @@ import { notificationRouter } from "./notification-router.server";
 import { workspaceRouter } from "./workspace-router.server";
 import { buildRouter } from "./build-router.server";
 import { apiRouter } from "./api-router.server";
+import { w3cDesignTokenRouter } from "./w3c-design-token-router.server";
 
 export const appRouter = router({
   api: apiRouter,
@@ -25,6 +26,7 @@ export const appRouter = router({
   dashboardProject: dashboardProjectRouter,
   logout: logoutRouter,
   polly: subscriptionRouter,
+  w3cTokens: w3cDesignTokenRouter,
 });
 
 export type AppRouter = typeof appRouter;

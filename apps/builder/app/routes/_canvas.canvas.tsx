@@ -12,7 +12,9 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
       status: 404,
     });
   }
-  return {};
+  return {
+    w3cTokenContract: "contracts.design.tokens.dtcg.v1" as const,
+  };
 };
 
 const Canvas = lazy(async () => {

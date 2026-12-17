@@ -19,6 +19,14 @@
     "unicorn/filename-case": ["error", { "case": "kebabCase" }],
     "unicorn/prefer-node-protocol": "error"
   },
+  "overrides": [
+    {
+      "files": ["core/w3c/w3c_design_token_system_*.ts"],
+      "rules": {
+        "unicorn/filename-case": "off"
+      }
+    }
+  ],
   "ignorePatterns": [
     "**/*.js",
     "**/*.d.ts",

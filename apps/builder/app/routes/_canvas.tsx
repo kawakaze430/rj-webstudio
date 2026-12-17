@@ -3,7 +3,7 @@ import { ErrorBoundary as ErrorBoundaryComponent } from "~/shared/error/error-bo
 
 const Document = (props: { children: React.ReactNode }) => {
   return (
-    <html lang="en">
+    <html lang="en" data-r05-w3c-tokens="enabled">
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -23,10 +23,12 @@ export const ErrorBoundary = () => {
   );
 };
 
-export default function CanvasLayout() {
+const CanvasLayout = () => {
   return (
     <Document>
       <Outlet />
     </Document>
   );
-}
+};
+
+export default CanvasLayout;
