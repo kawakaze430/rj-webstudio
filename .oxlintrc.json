@@ -7,16 +7,35 @@
   "rules": {
     "no-console": [
       "error",
-      { "allow": ["info", "warn", "error", "time", "timeEnd"] }
+      {
+        "allow": ["info", "warn", "error", "time", "timeEnd"]
+      }
     ],
-    "func-style": ["error", "expression", { "allowArrowFunctions": true }],
+    "func-style": [
+      "error",
+      "expression",
+      {
+        "allowArrowFunctions": true
+      }
+    ],
     "curly": "error",
-    "eqeqeq": ["error", "always", { "null": "ignore" }],
+    "eqeqeq": [
+      "error",
+      "always",
+      {
+        "null": "ignore"
+      }
+    ],
     "radix": "error",
     "react/rules-of-hooks": "error",
     "react/exhaustive-deps": "warn",
     "typescript/no-explicit-any": "error",
-    "unicorn/filename-case": ["error", { "case": "kebabCase" }],
+    "unicorn/filename-case": [
+      "error",
+      {
+        "case": "kebabCase"
+      }
+    ],
     "unicorn/prefer-node-protocol": "error"
   },
   "ignorePatterns": [
@@ -28,5 +47,13 @@
     "packages/prisma-client/prisma/migrations/**",
     "packages/cli/templates/**",
     "fixtures/**"
+  ],
+  "overrides": [
+    {
+      "files": ["ux/i18n/full_i18n_rtl_regional_compliance_pack_*.ts"],
+      "rules": {
+        "unicorn/filename-case": "off"
+      }
+    }
   ]
 }
