@@ -391,3 +391,18 @@ view ApprovedMarketplaceProduct {
   marketplaceProduct String
   authorizationToken String?
 }
+
+model RjWebstudioCoreF01StateF01 {
+  id              String   @id
+  tenant_id       String
+  idempotency_key String
+  status          String
+  payload_json    String
+  audit_checksum  String
+  created_at      DateTime @default(now()) @db.Timestamptz(3)
+  updated_at      DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@unique([tenant_id, idempotency_key])
+  @@index([tenant_id, status])
+  @@map("rj_webstudio_core_f01_state_f01")
+}

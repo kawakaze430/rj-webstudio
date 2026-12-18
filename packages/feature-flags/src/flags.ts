@@ -13,3 +13,6 @@ export const multiplayer = false;
 
 // Show deprecated components in a separate Builder Components panel section.
 export const deprecatedComponents = false;
+
+// Enable W3C Design Token System (R05-F01 / OWN-13).
+export const w3cDesignTokenSystem = true;
