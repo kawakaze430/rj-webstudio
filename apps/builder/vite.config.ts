@@ -80,6 +80,13 @@ export default defineConfig(({ mode }) => {
       conditions: [...conditions, "browser", "development|production"],
       alias: [
         {
+          find: "@webstudio-is/prisma-client",
+          replacement: resolve(
+            __dirname,
+            "../../packages/prisma-client/src/prisma.ts"
+          ),
+        },
+        {
           find: "~",
           replacement: resolve("app"),
         },
