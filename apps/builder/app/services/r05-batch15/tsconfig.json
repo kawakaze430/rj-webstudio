@@ -1,0 +1,34 @@
+{
+  "extends": "../../../../../packages/tsconfig/base.json",
+  "include": [
+    "./**/*.ts",
+    "../r05-auth-guard.server.ts",
+    "../r05-auth-composition.server.ts",
+    "../../routes/api.v2.redirect-manager.ts",
+    "../../routes/api.v2.rj_webstudio.semantic-url-redirect-manager-404-auto-healer.ts",
+    "../../routes/api.v2.visual-diff-gate.ts",
+    "../../routes/api.v2.rj_webstudio.automated-visual-regression-cross-browser-diff-gate.ts",
+    "../../routes/api.v2.visual-mcp-server.ts",
+    "../../routes/api.v2.rj_webstudio.production-visual-web-mcp-server-for-p3-agents.ts",
+    "../../routes/api.v2.white-label-agency.ts",
+    "../../routes/api.v2.rj_webstudio.multi-tenant-white-label-agency-client-portal.ts",
+    "../../routes/api.v2.encrypted-preview.ts",
+    "../../routes/api.v2.rj_webstudio.r08-encrypted-preview-links-nda-staging-rooms.ts"
+  ],
+  "compilerOptions": {
+    "noEmit": true,
+    "skipLibCheck": true,
+    "declaration": false,
+    "emitDeclarationOnly": false,
+    "declarationDir": null,
+    "types": ["node"],
+    "paths": {
+      "~/*": ["../../*"],
+      "vitest": ["../../../../node_modules/vitest"],
+      "zod": ["../../../../node_modules/zod"],
+      "@webstudio-is/prisma-client": [
+        "../../../../../packages/prisma-client/src/prisma.ts"
+      ]
+    }
+  }
+}
