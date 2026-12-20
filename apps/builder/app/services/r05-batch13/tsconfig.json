@@ -1,0 +1,34 @@
+{
+  "extends": "../../../../../packages/tsconfig/base.json",
+  "include": [
+    "./**/*.ts",
+    "../r05-auth-guard.server.ts",
+    "../r05-auth-composition.server.ts",
+    "../../routes/api.v2.subgrid-masonry.ts",
+    "../../routes/api.v2.rj_webstudio.visual-css-subgrid-intrinsic-masonry-inspector.ts",
+    "../../routes/api.v2.federated-cms.ts",
+    "../../routes/api.v2.rj_webstudio.federated-headless-cms-graph-composer.ts",
+    "../../routes/api.v2.pseo-matrix.ts",
+    "../../routes/api.v2.rj_webstudio.programmatic-seo-pseo-scale-matrix-publisher.ts",
+    "../../routes/api.v2.headless-commerce.ts",
+    "../../routes/api.v2.rj_webstudio.headless-commerce-visual-storefront-kit.ts",
+    "../../routes/api.v2.campaign-microsite.ts",
+    "../../routes/api.v2.rj_webstudio.r12-campaign-microsite-bio-link-auto-spawner.ts"
+  ],
+  "compilerOptions": {
+    "noEmit": true,
+    "skipLibCheck": true,
+    "declaration": false,
+    "emitDeclarationOnly": false,
+    "declarationDir": null,
+    "types": ["node"],
+    "paths": {
+      "~/*": ["../../*"],
+      "vitest": ["../../../../node_modules/vitest"],
+      "zod": ["../../../../node_modules/zod"],
+      "@webstudio-is/prisma-client": [
+        "../../../../../packages/prisma-client/src/prisma.ts"
+      ]
+    }
+  }
+}
