@@ -1,7 +1,10 @@
+import { r05Endpoints } from "~/r05-endpoints";
 import {
   R05BatchWorkspace,
   type R05WorkspaceFeatureConfig,
 } from "~/components/r05-batch-workspace";
+
+export { loadR05Dashboard as loader } from "~/services/r05-dashboard.server";
 
 const BATCH_1_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
   {
@@ -9,8 +12,7 @@ const BATCH_1_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "W3C Design Token System",
     summary:
       "Manage versioned W3C DTCG design tokens, aliases, and layered namespaces with tenant isolation.",
-    endpoint: "/api/v2/w3c-tokens",
-    roadmapAlias: "/api/v2/rj_webstudio/w3c-design-token-system",
+    ...r05Endpoints[0],
     samplePayload: {
       namespace: "brand",
       layerName: "tokens",
@@ -25,8 +27,7 @@ const BATCH_1_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Visual CSS Grid/Flexbox Canvas",
     summary:
       "Persist responsive CSS Grid and Flexbox layout configurations and positioned canvas nodes.",
-    endpoint: "/api/v2/visual-canvas",
-    roadmapAlias: "/api/v2/rj_webstudio/visual-css-grid-flexbox-canvas",
+    ...r05Endpoints[1],
     samplePayload: {
       name: "Hero Grid Layout",
       layoutMode: "grid",
@@ -50,8 +51,7 @@ const BATCH_1_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Edge SSR/Static Publishing",
     summary:
       "Publish incremental edge SSR and static page deltas tracked by Lamport and vector clocks.",
-    endpoint: "/api/v2/edge-ssr",
-    roadmapAlias: "/api/v2/rj_webstudio/edge-ssr-static-publishing",
+    ...r05Endpoints[2],
     samplePayload: {
       siteSlug: "atelier-main",
       region: "iad",
@@ -73,8 +73,7 @@ const BATCH_1_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Headless CMS & GraphQL Binding",
     summary:
       "Configure headless CMS GraphQL queries and typed field bindings mapped to component props.",
-    endpoint: "/api/v2/headless-cms",
-    roadmapAlias: "/api/v2/rj_webstudio/headless-cms-graphql-binding",
+    ...r05Endpoints[3],
     samplePayload: {
       sourceName: "Atelier CMS",
       endpointUrl: "https://cms.atelier.example/graphql",
@@ -98,8 +97,7 @@ const BATCH_1_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Component Marketplace & Variants",
     summary:
       "Publish versioned marketplace components with variant graphs, dependencies, and policy rules.",
-    endpoint: "/api/v2/component-marketplace",
-    roadmapAlias: "/api/v2/rj_webstudio/component-marketplace-variants",
+    ...r05Endpoints[4],
     samplePayload: {
       componentSlug: "pricing-card",
       semver: "1.0.0",

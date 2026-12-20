@@ -56,8 +56,14 @@ export const validateUpstreamUrl = (
   if (BLOCKED_HOSTS.has(host)) {
     return { ok: false, reason: "SSRF_METADATA_HOST_BLOCKED" };
   }
+  if (parsed.username || parsed.password || parsed.hash) {
+    return { ok: false, reason: "INVALID_UPSTREAM_URL" };
+  }
   if (!allowLoopback && LOOPBACK_HOSTS.has(host)) {
     return { ok: false, reason: "SSRF_LOOPBACK_HOST_BLOCKED" };
+  }
+  if (parsed.protocol !== "https:" && !(allowLoopback && LOOPBACK_HOSTS.has(host))) {
+    return { ok: false, reason: "HTTPS_REQUIRED" };
   }
   return { ok: true, url: parsed };
 };
@@ -132,6 +138,7 @@ export const dispatchSignedUpstream = async (
   try {
     const response = await fetcher(validation.url.toString(), {
       method: "POST",
+      redirect: "error",
       headers: {
         "content-type": "application/json",
         "x-r05-feature-id": input.featureId,

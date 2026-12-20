@@ -30,6 +30,7 @@ import { privateNoStoreResponseHeaders } from "~/services/cache-control.server";
 export { ErrorBoundary } from "~/shared/error/error-boundary";
 import { findAuthenticatedUser } from "~/services/auth.server";
 import { createContext } from "~/shared/context.server";
+import { canOpenR05 } from "~/services/r05-access";
 import { isDowngradedForMember } from "~/dashboard/workspace/utils";
 import { loadWorkspacesForDashboard } from "~/dashboard/workspace/loader.server";
 import type { DashboardData } from "~/dashboard/shared/types";
@@ -113,6 +114,13 @@ const loadDashboardData = async (request: Request) => {
   // When the workspace owner's plan has been downgraded, non-owner members
   // must not see shared projects on reload. The owner keeps seeing their
   // own projects because they own them regardless of plan status.
+  if (
+    /^\/dashboard\/r05(?:-batch-\d+)?\/?$/.test(url.pathname) &&
+    !canOpenR05(role, currentWorkspaceId, isDowngradedForMember(currentWorkspace))
+  ) {
+    throw new Response("Workspace access required", { status: 403 });
+  }
+
   const projects = isDowngradedForMember(currentWorkspace)
     ? []
     : await dashboardProjectCaller(context).findMany(findManyInput);

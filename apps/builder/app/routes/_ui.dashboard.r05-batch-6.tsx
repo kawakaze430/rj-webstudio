@@ -1,7 +1,10 @@
+import { r05Endpoints } from "~/r05-endpoints";
 import {
   R05BatchWorkspace,
   type R05WorkspaceFeatureConfig,
 } from "~/components/r05-batch-workspace";
+
+export { loadR05Dashboard as loader } from "~/services/r05-dashboard.server";
 
 const BATCH_6_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
   {
@@ -9,8 +12,7 @@ const BATCH_6_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "R25 Branded Email Edge",
     summary:
       "Enqueue branded outbound and inbound edge emails from custom domains (< 120ms enqueue).",
-    endpoint: "/api/v2/branded-email",
-    roadmapAlias: "/api/v2/rj_webstudio/r25-branded-email-edge",
+    ...r05Endpoints[25],
     samplePayload: {
       fromDomain: "mail.atelier.example",
       recipientEmail: "ops@atelier.example",
@@ -24,8 +26,7 @@ const BATCH_6_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "SSO (SAML/OIDC) & SCIM",
     summary:
       "Provision enterprise SSO identity providers and SCIM group-to-ReBAC role sync (< 50ms sync).",
-    endpoint: "/api/v2/sso-scim",
-    roadmapAlias: "/api/v2/rj_webstudio/sso-saml-oidc-scim",
+    ...r05Endpoints[26],
     samplePayload: {
       providerProtocol: "scim-2.0",
       issuerUrl: "https://idp.atelier.example/oidc",
@@ -44,8 +45,7 @@ const BATCH_6_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "R42 LightRAG Multi-Hop",
     summary:
       "Query entity-relationship knowledge graphs using multi-hop LightRAG traversal (< 200ms P95).",
-    endpoint: "/api/v2/lightrag-graph",
-    roadmapAlias: "/api/v2/rj_webstudio/r42-lightrag-multi-hop",
+    ...r05Endpoints[27],
     samplePayload: {
       query: "design tokens theme",
       maxHops: 2,
@@ -66,8 +66,7 @@ const BATCH_6_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "R02 Multilingual TTS & Voice",
     summary:
       "Stream multilingual text-to-speech synthesis and voice-command sessions (< 220ms TTFA).",
-    endpoint: "/api/v2/multilingual-voice",
-    roadmapAlias: "/api/v2/rj_webstudio/r02-multilingual-tts-voice",
+    ...r05Endpoints[28],
     samplePayload: {
       locale: "en-US",
       voiceId: "atelier-narrator-v1",
@@ -83,8 +82,7 @@ const BATCH_6_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "R34 Neural OCR & Ingest",
     summary:
       "Process PDF and image attachments through CPU fast-path neural OCR ingestion (< 180ms/page).",
-    endpoint: "/api/v2/neural-ocr",
-    roadmapAlias: "/api/v2/rj_webstudio/r34-neural-ocr-ingest",
+    ...r05Endpoints[29],
     samplePayload: {
       attachmentName: "invoice-q4.pdf",
       mimeType: "application/pdf",

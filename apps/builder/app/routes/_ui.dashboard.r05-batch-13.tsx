@@ -1,7 +1,10 @@
+import { r05Endpoints } from "~/r05-endpoints";
 import {
   R05BatchWorkspace,
   type R05WorkspaceFeatureConfig,
 } from "~/components/r05-batch-workspace";
+
+export { loadR05Dashboard as loader } from "~/services/r05-dashboard.server";
 
 const BATCH13_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
   {
@@ -9,9 +12,7 @@ const BATCH13_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Visual CSS Subgrid & Intrinsic Masonry Inspector",
     summary:
       "Interactive track/line AST compiler for nested grid-template: subgrid and masonry lanes with cross-card alignment & Chromium/Gecko parity.",
-    endpoint: "/api/v2/subgrid-masonry",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/visual-css-subgrid-intrinsic-masonry-inspector",
+    ...r05Endpoints[60],
     samplePayload: {
       gridName: "saas-pricing-grid",
       mode: "subgrid",
@@ -35,8 +36,7 @@ const BATCH13_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Federated Headless CMS Graph Composer",
     summary:
       "Join Sanity, Strapi, Postgres, Shopify, and R26 CRM records into a batched edge DataLoader graph with 0 N+1 queries and cycle checks.",
-    endpoint: "/api/v2/federated-cms",
-    roadmapAlias: "/api/v2/rj_webstudio/federated-headless-cms-graph-composer",
+    ...r05Endpoints[61],
     samplePayload: {
       graphName: "enterprise-portal-mesh",
       sources: [
@@ -70,9 +70,7 @@ const BATCH13_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Programmatic SEO (pSEO) Scale Matrix Publisher",
     summary:
       "Generate 10k–100k dynamic pages from CSV/CMS/R24 matrices with canonical duplicate guards, chunked R2 sitemaps, and <50ms edge TTFB.",
-    endpoint: "/api/v2/pseo-matrix",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/programmatic-seo-pseo-scale-matrix-publisher",
+    ...r05Endpoints[62],
     samplePayload: {
       matrixName: "crm-vs-matrix",
       baseUrl: "https://atelier.studio",
@@ -91,9 +89,7 @@ const BATCH13_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Headless Commerce Visual Storefront Kit",
     summary:
       "Shopify Storefront, Medusa, and Stripe checkout bindings with real-time stock guard, signed edge cart cookie, and <300ms handoff.",
-    endpoint: "/api/v2/headless-commerce",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/headless-commerce-visual-storefront-kit",
+    ...r05Endpoints[63],
     samplePayload: {
       storefrontSlug: "dtc-flagship",
       provider: "shopify-storefront",
@@ -115,9 +111,7 @@ const BATCH13_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "R12 Campaign Microsite & Bio-Link Auto-Spawner",
     summary:
       "1-click tokenized campaign microsites from R12 Postiz launches with 100% UTM capture, signed webhook receipt, and <10s deploy SLA.",
-    endpoint: "/api/v2/campaign-microsite",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/r12-campaign-microsite-bio-link-auto-spawner",
+    ...r05Endpoints[64],
     samplePayload: {
       campaignSlug: "spring-launch-2027",
       postizLaunchId: "postiz-9042",

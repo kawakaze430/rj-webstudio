@@ -1,7 +1,10 @@
+import { r05Endpoints } from "~/r05-endpoints";
 import {
   R05BatchWorkspace,
   type R05WorkspaceFeatureConfig,
 } from "~/components/r05-batch-workspace";
+
+export { loadR05Dashboard as loader } from "~/services/r05-dashboard.server";
 
 const BATCH15_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
   {
@@ -9,9 +12,7 @@ const BATCH15_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Semantic URL Redirect Manager & 404 Auto-Healer",
     summary:
       "Edge 301/302/307/308 redirect trie with cycle/loop detector, R07 404-log auto-heal suggestions, and <2ms lookup SLA.",
-    endpoint: "/api/v2/redirect-manager",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/semantic-url-redirect-manager-404-auto-healer",
+    ...r05Endpoints[70],
     samplePayload: {
       rulesetName: "wp-migration-2027",
       rules: [
@@ -37,9 +38,7 @@ const BATCH15_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Automated Visual Regression & Cross-Browser Diff Gate",
     summary:
       "Multi-engine Chromium/WebKit/Gecko visual diff CI gate with CMS region masks, CLS delta guard, and <45s 20-page diff SLA.",
-    endpoint: "/api/v2/visual-diff-gate",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/automated-visual-regression-cross-browser-diff-gate",
+    ...r05Endpoints[71],
     samplePayload: {
       suiteName: "release-v4-qa",
       prNumber: 142,
@@ -63,9 +62,7 @@ const BATCH15_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Production Visual-Web MCP Server for P3 Agents",
     summary:
       "Schema-validated MCP tools for P3 Kestrel agents with strict R22 draft-only guardrails (0 direct production writes).",
-    endpoint: "/api/v2/visual-mcp-server",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/production-visual-web-mcp-server-for-p3-agents",
+    ...r05Endpoints[72],
     samplePayload: {
       agentId: "p3-kestrel-growth-01",
       toolName: "update_cms_slot",
@@ -80,9 +77,7 @@ const BATCH15_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Multi-Tenant White-Label Agency & Client Portal",
     summary:
       "Custom agency domains (<60s SSL), zero R05 branding leak scanner, Stripe Connect billing pass-through, and scoped client seats.",
-    endpoint: "/api/v2/white-label-agency",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/multi-tenant-white-label-agency-client-portal",
+    ...r05Endpoints[73],
     samplePayload: {
       agencyName: "Northstar Digital",
       customDomain: "studio.northstar.agency",
@@ -102,9 +97,7 @@ const BATCH15_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "R08 Encrypted Preview Links & NDA Staging Rooms",
     summary:
       "Passwordless R08 AES-256-GCM encrypted staging rooms with expiring viewer watermarks, <20ms edge gate, and 0 unauthenticated leaks.",
-    endpoint: "/api/v2/encrypted-preview",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/r08-encrypted-preview-links-nda-staging-rooms",
+    ...r05Endpoints[74],
     samplePayload: {
       roomName: "project-aurora-nda",
       stagingUrl: "https://staging.aurora-stealth.internal/preview",

@@ -109,8 +109,6 @@ prisma.$on("query", (error) => {
         .replace(/"Asset"\./g, "")
   );
 
-  console.info("Params: " + error.params.slice(0, 200));
-
   console.info("Duration: " + error.duration + "ms");
 });
 

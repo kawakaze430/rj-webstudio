@@ -30,6 +30,7 @@ import { useStore } from "@nanostores/react";
 import { CloneProjectDialog } from "~/shared/clone-project";
 import { setSharedStores, $user } from "~/shared/nano-states";
 import { $workspaces } from "~/dashboard/workspace";
+import { canOpenR05 } from "~/services/r05-access";
 import { dashboardPath } from "~/shared/router-utils";
 import { CollapsibleSection } from "~/builder/shared/collapsible-section";
 import { ProfileMenu } from "./profile-menu";
@@ -110,7 +111,7 @@ const NavigationItems = ({
         {items.map((item, index) => {
           const to =
             workspaceId && item.target === undefined
-              ? `${item.to}?workspaceId=${workspaceId}`
+              ? `${item.to}?workspaceId=${encodeURIComponent(workspaceId)}`
               : item.to;
 
           return (
@@ -227,6 +228,13 @@ export const Dashboard = () => {
       children: "Projects",
     },
   ];
+  if (canOpenR05(data.role, currentWorkspaceId, isWorkspaceSuspended)) {
+    navItems.push({
+      to: "/dashboard/r05",
+      prefix: <BodyIcon />,
+      children: "R05 workspace",
+    });
+  }
 
   return (
     <TooltipProvider>

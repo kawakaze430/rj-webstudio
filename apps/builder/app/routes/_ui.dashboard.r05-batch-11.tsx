@@ -1,7 +1,10 @@
+import { r05Endpoints } from "~/r05-endpoints";
 import {
   R05BatchWorkspace,
   type R05WorkspaceFeatureConfig,
 } from "~/components/r05-batch-workspace";
+
+export { loadR05Dashboard as loader } from "~/services/r05-dashboard.server";
 
 const BATCH11_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
   {
@@ -9,8 +12,7 @@ const BATCH11_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "R11 Multiplayer CRDT Canvas & Branching",
     summary:
       "Merge Lamport-timestamped CRDT canvas operations onto isolated branches while respecting locked component IDs.",
-    endpoint: "/api/v2/crdt-branches",
-    roadmapAlias: "/api/v2/rj_webstudio/r11-multiplayer-crdt-canvas-branching",
+    ...r05Endpoints[50],
     samplePayload: {
       branchName: "feat/hero-refresh",
       baseVector: { "client-1": 1 },
@@ -32,8 +34,7 @@ const BATCH11_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "R22 ReBAC Component & Publish Governance",
     summary:
       "Verify relationship-based edit permissions and required multi-team approvals before unlocking component publishes.",
-    endpoint: "/api/v2/rebac-governance",
-    roadmapAlias: "/api/v2/rj_webstudio/r22-rebac-component-publish-governance",
+    ...r05Endpoints[51],
     samplePayload: {
       resourceTuple: "slot:hero-copy#edit@role:marketing",
       slotLocked: false,
@@ -47,9 +48,7 @@ const BATCH11_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Bidirectional R36 Interactive Code-Island Slots",
     summary:
       "Bind typed ESM framework islands into visual slots with prop schemas, initial values, and hydration budgets.",
-    endpoint: "/api/v2/code-island-slots",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/bidirectional-r36-interactive-code-island-slots",
+    ...r05Endpoints[52],
     samplePayload: {
       slotId: "pricing-calc-slot",
       framework: "react",
@@ -64,9 +63,7 @@ const BATCH11_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Zero-Flicker R16 Edge Experiment & Bandit Slots",
     summary:
       "Assign visitors deterministically to weighted edge experiment variants and bandit arms without client flicker.",
-    endpoint: "/api/v2/edge-experiments",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/zero-flicker-r16-edge-experiment-bandit-slots",
+    ...r05Endpoints[53],
     samplePayload: {
       experimentKey: "hero-cta-v2",
       visitorKey: "visitor-42",
@@ -81,9 +78,7 @@ const BATCH11_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "R17 Art-Directed Responsive Media Slots",
     summary:
       "Manage responsive media slots with focal-point coordinates, asset size budgets, and brand palette extraction.",
-    endpoint: "/api/v2/art-directed-media",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/r17-art-directed-responsive-media-slots",
+    ...r05Endpoints[54],
     samplePayload: {
       slotKey: "hero-banner",
       assetSizeKb: 64,

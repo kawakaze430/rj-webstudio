@@ -1,7 +1,10 @@
+import { r05Endpoints } from "~/r05-endpoints";
 import {
   R05BatchWorkspace,
   type R05WorkspaceFeatureConfig,
 } from "~/components/r05-batch-workspace";
+
+export { loadR05Dashboard as loader } from "~/services/r05-dashboard.server";
 
 const BATCH10_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
   {
@@ -9,9 +12,7 @@ const BATCH10_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Edge ESI Fragment Caching & Stale-While-Revalidate",
     summary:
       "Define Edge Side Include fragment TTLs, stale-while-revalidate windows, surrogate keys, and TTFB targets.",
-    endpoint: "/api/v2/edge-esi",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/edge-esi-fragment-caching-stale-while-revalidate",
+    ...r05Endpoints[45],
     samplePayload: {
       fragmentKey: "pricing-island-v1",
       ttlSec: 300,
@@ -25,9 +26,7 @@ const BATCH10_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Geo-Aware Edge Routing & Regional Compliance Banners",
     summary:
       "Route visitors by country code, currency, and locale to matching page variants and regional compliance notices.",
-    endpoint: "/api/v2/geo-routing",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/geo-aware-edge-routing-regional-compliance-banners",
+    ...r05Endpoints[46],
     samplePayload: {
       countryCode: "DE",
       currency: "EUR",
@@ -40,9 +39,7 @@ const BATCH10_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Core Web Vitals & Carbon Budget Publish Gate",
     summary:
       "Evaluate deployment LCP, INP, CLS, bundle size, and carbon emissions against enforced publish gate thresholds.",
-    endpoint: "/api/v2/cwv-carbon-gate",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/core-web-vitals-carbon-budget-publish-gate",
+    ...r05Endpoints[47],
     samplePayload: {
       deploymentId: "deploy-prod-2026-12",
       lcpMs: 1450,
@@ -58,9 +55,7 @@ const BATCH10_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Visual Multi-Locale & Pseudo-Localization Matrix",
     summary:
       "Configure URL-prefixed locale routing, fallback chains, and pseudo-localization expansion percentages for layout QA.",
-    endpoint: "/api/v2/locale-matrix",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/visual-multi-locale-pseudo-localization-matrix",
+    ...r05Endpoints[48],
     samplePayload: {
       pageSlug: "/pricing",
       locales: [
@@ -76,9 +71,7 @@ const BATCH10_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Automatic CSS Logical Properties & RTL Mirroring",
     summary:
       "Transform physical CSS spacing and alignment rules into logical properties with optional directional icon mirroring.",
-    endpoint: "/api/v2/logical-rtl-css",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/automatic-css-logical-properties-rtl-mirroring",
+    ...r05Endpoints[49],
     samplePayload: {
       selector: ".hero-card",
       direction: "rtl",

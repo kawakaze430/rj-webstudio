@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useLoaderData } from "@remix-run/react";
+import { workspaceUrl } from "~/services/r05-access";
+import type { loadR05Dashboard } from "~/services/r05-dashboard.server";
 
 export interface R05WorkspaceFeatureConfig {
   readonly id: string;
@@ -27,7 +30,23 @@ interface GenericR05Record {
   readonly [key: string]: unknown;
 }
 
-const TOTAL_COMPLETED_BATCHES = 16;
+const TOTAL_BATCHES = 16;
+
+const apiError = (data: unknown, status: number): string => {
+  const error = (data as { error?: unknown } | null)?.error;
+  if (typeof error === "string") {
+    return error;
+  }
+  if (error && typeof error === "object") {
+    if ("message" in error && typeof error.message === "string") {
+      return error.message;
+    }
+    if ("code" in error && typeof error.code === "string") {
+      return error.code.replaceAll("_", " ");
+    }
+  }
+  return `The request failed (HTTP ${status}).`;
+};
 
 const extractRecordList = (data: unknown): readonly GenericR05Record[] => {
   if (!data || typeof data !== "object") {
@@ -59,18 +78,38 @@ const extractCircuitState = (data: unknown): "CLOSED" | "OPEN" => {
   return "CLOSED";
 };
 
-export const R05BatchWorkspace = ({
+export const R05BatchWorkspace = (props: R05BatchWorkspaceProps) => {
+  const { workspaceId, available } = useLoaderData<typeof loadR05Dashboard>();
+  const [selected, setSelected] = useState(props.features[0]?.id);
+  return (
+    <FeatureWorkspace
+      {...props}
+      key={`${workspaceId}:${selected}`}
+      selected={selected}
+      onSelect={setSelected}
+      workspaceId={workspaceId}
+      enabled={available.includes(selected)}
+    />
+  );
+};
+
+const FeatureWorkspace = ({
   batchNumber,
   title,
   subtitle,
   features,
-}: R05BatchWorkspaceProps) => {
-  const [selectedFeatureId, setSelectedFeatureId] = useState<string>(
-    features[0]?.id ?? ""
-  );
-  const activeFeature =
-    features.find((item) => item.id === selectedFeatureId) ?? features[0];
-
+  selected,
+  onSelect,
+  workspaceId,
+  enabled,
+}: R05BatchWorkspaceProps & {
+  selected: string;
+  onSelect: (id: string) => void;
+  workspaceId: string;
+  enabled: boolean;
+}) => {
+  const activeFeature = features.find((item) => item.id === selected);
+  const endpoint = workspaceUrl(activeFeature?.endpoint ?? "", workspaceId);
   const [records, setRecords] = useState<readonly GenericR05Record[]>([]);
   const [circuitState, setCircuitState] = useState<"CLOSED" | "OPEN">("CLOSED");
   const [loading, setLoading] = useState<boolean>(false);
@@ -81,7 +120,9 @@ export const R05BatchWorkspace = ({
   const [createJson, setCreateJson] = useState<string>(() =>
     JSON.stringify(activeFeature?.samplePayload ?? {}, null, 2)
   );
-  const [idempotencyKey, setIdempotencyKey] = useState<string>("");
+  const [idempotencyKey, setIdempotencyKey] = useState(() =>
+    crypto.randomUUID().toString()
+  );
 
   const [inspectedRecord, setInspectedRecord] =
     useState<GenericR05Record | null>(null);
@@ -94,64 +135,56 @@ export const R05BatchWorkspace = ({
   const [sseEvents, setSseEvents] = useState<readonly string[]>([]);
   const sseAbortRef = useRef<AbortController | null>(null);
 
-  useEffect(() => {
-    if (!activeFeature) {
-      return;
-    }
-    setCreateJson(JSON.stringify(activeFeature.samplePayload, null, 2));
-    setInspectedRecord(null);
-    setEditingRecord(null);
-    setErrorMsg(null);
-    setStatusMsg(null);
-  }, [activeFeature]);
-
+  const listAbortRef = useRef<AbortController | null>(null);
   const loadRecords = useCallback(async (): Promise<void> => {
-    if (!activeFeature) {
+    if (!enabled) {
       return;
     }
+    listAbortRef.current?.abort();
+    const controller = new AbortController();
+    listAbortRef.current = controller;
     setLoading(true);
     setErrorMsg(null);
     try {
-      const response = await fetch(activeFeature.endpoint, {
+      const response = await fetch(endpoint, {
         method: "GET",
         credentials: "same-origin",
+        signal: controller.signal,
         headers: { accept: "application/json" },
       });
-      const body = (await response.json().catch(() => null)) as unknown;
+      const body: unknown = await response.json();
+      if (controller.signal.aborted) {
+        return;
+      }
       if (!response.ok) {
-        const errObj = body as { error?: string } | null;
-        setErrorMsg(
-          errObj?.error ??
-            `Failed to load records (HTTP ${String(response.status)})`
-        );
+        setErrorMsg(apiError(body, response.status));
         setRecords([]);
         return;
       }
       setRecords(extractRecordList(body));
       setCircuitState(extractCircuitState(body));
-    } catch (err) {
-      setErrorMsg(
-        err instanceof Error
-          ? err.message
-          : "Network error while loading records."
-      );
+    } catch {
+      if (!controller.signal.aborted) {
+        setRecords([]);
+        setErrorMsg("The records could not be loaded. Please retry.");
+      }
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) {
+        setLoading(false);
+      }
     }
-  }, [activeFeature]);
+  }, [enabled, endpoint]);
 
   useEffect(() => {
     void loadRecords();
-  }, [loadRecords]);
-
-  useEffect(() => {
     return () => {
+      listAbortRef.current?.abort();
       sseAbortRef.current?.abort();
     };
-  }, []);
+  }, [loadRecords]);
 
   const handleCreate = async (): Promise<void> => {
-    if (!activeFeature) {
+    if (!activeFeature || !enabled) {
       return;
     }
     let parsedPayload: unknown;
@@ -170,10 +203,10 @@ export const R05BatchWorkspace = ({
         "content-type": "application/json",
         accept: "application/json",
       };
-      if (idempotencyKey.trim().length > 0) {
-        headers["idempotency-key"] = idempotencyKey.trim();
-      }
-      const response = await fetch(activeFeature.endpoint, {
+      const key = idempotencyKey.trim() || crypto.randomUUID();
+      setIdempotencyKey(key);
+      headers["idempotency-key"] = key;
+      const response = await fetch(endpoint, {
         method: "POST",
         credentials: "same-origin",
         headers,
@@ -184,13 +217,10 @@ export const R05BatchWorkspace = ({
         unknown
       > | null;
       if (!response.ok) {
-        setErrorMsg(
-          typeof body?.error === "string"
-            ? body.error
-            : `Create failed (HTTP ${String(response.status)})`
-        );
+        setErrorMsg(apiError(body, response.status));
         return;
       }
+      setIdempotencyKey(crypto.randomUUID());
       setStatusMsg(
         `Created ${activeFeature.id} record (HTTP ${String(response.status)}).`
       );
@@ -246,7 +276,7 @@ export const R05BatchWorkspace = ({
     setStatusMsg(null);
     try {
       const response = await fetch(
-        `${activeFeature.endpoint}?id=${encodeURIComponent(editingRecord.id)}`,
+        `${endpoint}&id=${encodeURIComponent(editingRecord.id)}`,
         {
           method: "PUT",
           credentials: "same-origin",
@@ -255,9 +285,9 @@ export const R05BatchWorkspace = ({
             accept: "application/json",
           },
           body: JSON.stringify({
+            ...parsedPayload,
             id: editingRecord.id,
             expectedVersion: editingRecord.version ?? 1,
-            ...parsedPayload,
           }),
         }
       );
@@ -272,11 +302,7 @@ export const R05BatchWorkspace = ({
         return;
       }
       if (!response.ok) {
-        setErrorMsg(
-          typeof body?.error === "string"
-            ? body.error
-            : `Update failed (HTTP ${String(response.status)})`
-        );
+        setErrorMsg(apiError(body, response.status));
         return;
       }
       setStatusMsg(
@@ -296,7 +322,7 @@ export const R05BatchWorkspace = ({
   };
 
   const handleDelete = async (recordId: string): Promise<void> => {
-    if (!activeFeature) {
+    if (!activeFeature || !enabled) {
       return;
     }
     setSubmitting(true);
@@ -304,7 +330,7 @@ export const R05BatchWorkspace = ({
     setStatusMsg(null);
     try {
       const response = await fetch(
-        `${activeFeature.endpoint}?id=${encodeURIComponent(recordId)}`,
+        `${endpoint}&id=${encodeURIComponent(recordId)}`,
         {
           method: "DELETE",
           credentials: "same-origin",
@@ -319,9 +345,7 @@ export const R05BatchWorkspace = ({
         const body = (await response.json().catch(() => null)) as {
           error?: string;
         } | null;
-        setErrorMsg(
-          body?.error ?? `Delete failed (HTTP ${String(response.status)})`
-        );
+        setErrorMsg(apiError(body, response.status));
         return;
       }
       setStatusMsg(`Soft-deleted record ${recordId}.`);
@@ -344,7 +368,7 @@ export const R05BatchWorkspace = ({
   };
 
   const toggleSseStream = async (): Promise<void> => {
-    if (!activeFeature) {
+    if (!activeFeature || !enabled) {
       return;
     }
     if (sseConnected) {
@@ -357,11 +381,11 @@ export const R05BatchWorkspace = ({
     sseAbortRef.current = controller;
     setSseConnected(true);
     setSseEvents((prev) => [
-      `[${new Date().toISOString()}] Connecting to ${activeFeature.endpoint}?stream=sse ...`,
+      `[${new Date().toISOString()}] Connecting to ${endpoint}&stream=sse ...`,
       ...prev.slice(0, 24),
     ]);
     try {
-      const response = await fetch(`${activeFeature.endpoint}?stream=sse`, {
+      const response = await fetch(`${endpoint}&stream=sse`, {
         method: "GET",
         credentials: "same-origin",
         headers: { accept: "text/event-stream" },
@@ -391,7 +415,9 @@ export const R05BatchWorkspace = ({
         }
       }
     } catch {
-      // Aborted or stream closed
+      if (!controller.signal.aborted) {
+        setErrorMsg("The progress stream disconnected. Reconnect to retry.");
+      }
     } finally {
       setSseConnected(false);
     }
@@ -423,7 +449,7 @@ export const R05BatchWorkspace = ({
         }}
       >
         <a
-          href="/dashboard/r05"
+          href={workspaceUrl("/dashboard/r05", workspaceId)}
           style={{
             padding: "4px 10px",
             borderRadius: 6,
@@ -436,13 +462,13 @@ export const R05BatchWorkspace = ({
         >
           R05 Hub
         </a>
-        {Array.from({ length: TOTAL_COMPLETED_BATCHES }, (_, idx) => {
+        {Array.from({ length: TOTAL_BATCHES }, (_, idx) => {
           const num = idx + 1;
           const isCurrent = num === batchNumber;
           return (
             <a
               key={num}
-              href={`/dashboard/r05-batch-${String(num)}`}
+              href={workspaceUrl(`/dashboard/r05-batch-${num}`, workspaceId)}
               style={{
                 padding: "4px 10px",
                 borderRadius: 6,
@@ -485,7 +511,7 @@ export const R05BatchWorkspace = ({
               color: circuitState === "OPEN" ? "#92400e" : "#166534",
             }}
           >
-            Circuit Breaker: {circuitState}
+            {enabled ? `Circuit breaker: ${circuitState}` : "Not installed"}
           </span>
         </div>
       </header>
@@ -505,7 +531,9 @@ export const R05BatchWorkspace = ({
             <button
               key={feature.id}
               type="button"
-              onClick={() => setSelectedFeatureId(feature.id)}
+              aria-pressed={active}
+              disabled={submitting}
+              onClick={() => onSelect(feature.id)}
               style={{
                 padding: "8px 12px",
                 borderRadius: 8,
@@ -524,6 +552,12 @@ export const R05BatchWorkspace = ({
         })}
       </section>
 
+      {!enabled && (
+        <p role="status">
+          {activeFeature.title} is not installed in this deployment. No data has
+          been requested.
+        </p>
+      )}
       {errorMsg ? (
         <div
           role="alert"
@@ -560,8 +594,8 @@ export const R05BatchWorkspace = ({
 
       <div
         style={{
-          display: "grid",
-          gridTemplateColumns: "minmax(320px, 1fr) minmax(360px, 1.2fr)",
+          display: enabled ? "grid" : "none",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 360px), 1fr))",
           gap: 20,
           alignItems: "start",
         }}
@@ -598,7 +632,7 @@ export const R05BatchWorkspace = ({
               marginBottom: 4,
             }}
           >
-            Idempotency-Key (optional)
+            Idempotency key (reuse for retries)
           </label>
           <input
             id="r05-idempotency-key"

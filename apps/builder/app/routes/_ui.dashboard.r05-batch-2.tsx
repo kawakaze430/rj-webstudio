@@ -1,7 +1,10 @@
+import { r05Endpoints } from "~/r05-endpoints";
 import {
   R05BatchWorkspace,
   type R05WorkspaceFeatureConfig,
 } from "~/components/r05-batch-workspace";
+
+export { loadR05Dashboard as loader } from "~/services/r05-dashboard.server";
 
 const BATCH_2_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
   {
@@ -9,8 +12,7 @@ const BATCH_2_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Core Web Vitals Optimizer",
     summary:
       "Track LCP, CLS, INP, and TTFB metrics to evaluate Core Web Vitals optimization records.",
-    endpoint: "/api/v2/cwv-optimizer",
-    roadmapAlias: "/api/v2/rj_webstudio/core-web-vitals-optimizer",
+    ...r05Endpoints[5],
     samplePayload: {
       routePath: "/",
       lcpMs: 1850,
@@ -26,8 +28,7 @@ const BATCH_2_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Multi-Brand Theme Switcher",
     summary:
       "Manage brand-specific theme modes, CSS variable overrides, and multi-channel targets.",
-    endpoint: "/api/v2/multi-brand-themes",
-    roadmapAlias: "/api/v2/rj_webstudio/multi-brand-theme-switcher",
+    ...r05Endpoints[6],
     samplePayload: {
       brandSlug: "atelier-enterprise",
       themeMode: "dark",
@@ -43,8 +44,7 @@ const BATCH_2_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Embeddable Micro-Frontend Exporter",
     summary:
       "Export sandboxed micro-frontend bundles with origin allowlists, ABI versioning, and resource quotas.",
-    endpoint: "/api/v2/mfe-exporter",
-    roadmapAlias: "/api/v2/rj_webstudio/embeddable-micro-frontend-exporter",
+    ...r05Endpoints[7],
     samplePayload: {
       bundleSlug: "pricing-widget",
       targetFormat: "web-component",
@@ -61,8 +61,7 @@ const BATCH_2_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "R22 Authzed ReBAC & Tenant Isolation",
     summary:
       "Evaluate relationship-based access control tuples and enforce strict tenant isolation checks.",
-    endpoint: "/api/v2/rebac-isolation",
-    roadmapAlias: "/api/v2/rj_webstudio/r22-authzed-rebac-tenant-isolation",
+    ...r05Endpoints[8],
     samplePayload: {
       resourceType: "project",
       resourceId: "proj-alpha",
@@ -77,8 +76,7 @@ const BATCH_2_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "R38 Unified AI Router & DLP Guardrails",
     summary:
       "Route AI prompts across model candidates under cost, latency, and DLP redaction guardrails.",
-    endpoint: "/api/v2/ai-router",
-    roadmapAlias: "/api/v2/rj_webstudio/r38-unified-ai-router-dlp-guardrails",
+    ...r05Endpoints[9],
     samplePayload: {
       modelCandidates: [
         {

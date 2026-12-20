@@ -1,4 +1,9 @@
 import { useState } from "react";
+import { useLoaderData } from "@remix-run/react";
+import { workspaceUrl } from "~/services/r05-access";
+import { loadR05Dashboard } from "~/services/r05-dashboard.server";
+
+export const loader = loadR05Dashboard;
 
 interface BatchHubEntry {
   readonly batch: number;
@@ -232,6 +237,7 @@ const R05_BATCHES: readonly BatchHubEntry[] = [
 ];
 
 const R05ControlHub = () => {
+  const { workspaceId, available } = useLoaderData<typeof loader>();
   const [query, setQuery] = useState<string>("");
   const needle = query.trim().toLowerCase();
   const filtered =
@@ -255,16 +261,17 @@ const R05ControlHub = () => {
       }}
     >
       <header style={{ marginBottom: 20 }}>
+        <a href={workspaceUrl("/dashboard", workspaceId)}>Back to projects</a>
         <h1 style={{ margin: 0, fontSize: 26 }}>
-          RJ Webstudio — R05 Production Control Hub (80 Features / 16 Batches)
+          R05 workspace
         </h1>
         <p style={{ margin: "6px 0 14px", color: "#475569", fontSize: 14 }}>
-          Unified interactive entry point for Batches 1–13 (R05-F01 through
-          R05-F80) with full POST/PUT/DELETE CRUD, optimistic locking, SSE live
-          streams, and artifact inspection.
+          {available.length} of 80 features installed. Explore all 16 batches.
+          Uninstalled features stay read-only until their routes are deployed.
         </p>
         <input
           type="search"
+          aria-label="Filter features"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Filter by feature ID (e.g. R05-F44) or keyword..."
@@ -279,10 +286,13 @@ const R05ControlHub = () => {
         />
       </header>
 
+      {filtered.length === 0 && (
+        <p role="status">No matching features. Try a different name or ID.</p>
+      )}
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fill, minmax(330px, 1fr))",
+          gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 330px), 1fr))",
           gap: 16,
         }}
       >
@@ -329,7 +339,7 @@ const R05ControlHub = () => {
               </ul>
             </div>
             <a
-              href={entry.href}
+              href={workspaceUrl(entry.href, workspaceId)}
               style={{
                 display: "inline-block",
                 textAlign: "center",

@@ -1,7 +1,10 @@
+import { r05Endpoints } from "~/r05-endpoints";
 import {
   R05BatchWorkspace,
   type R05WorkspaceFeatureConfig,
 } from "~/components/r05-batch-workspace";
+
+export { loadR05Dashboard as loader } from "~/services/r05-dashboard.server";
 
 const BATCH_4_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
   {
@@ -9,9 +12,7 @@ const BATCH_4_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Frozen v1.0 OpenAPI/gRPC & Typed Client SDKs",
     summary:
       "Issue scoped grants for frozen v1.0 OpenAPI/gRPC contracts and typed client SDK generation.",
-    endpoint: "/api/v2/sdk-v1",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/frozen-v1-0-openapi-grpc-typed-client-sdks",
+    ...r05Endpoints[15],
     samplePayload: {
       grantName: "ci-release-sdk",
       sdkLanguage: "typescript",
@@ -26,9 +27,7 @@ const BATCH_4_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Postgres/Object-Store Partitioning & Backup",
     summary:
       "Configure table partitioning, retention windows, and object-store PITR backup prefixes.",
-    endpoint: "/api/v2/storage-partitioning",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/postgres-object-store-partitioning-backup",
+    ...r05Endpoints[16],
     samplePayload: {
       tableName: "atelier_events",
       bucketCount: 16,
@@ -43,9 +42,7 @@ const BATCH_4_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "R08 Zero-Knowledge E2EE Sensitive Vault Mode",
     summary:
       "Store zero-knowledge end-to-end encrypted vault envelopes gated by explicit permissions.",
-    endpoint: "/api/v2/e2ee-vault",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/r08-zero-knowledge-e2ee-sensitive-vault-mode",
+    ...r05Endpoints[17],
     samplePayload: {
       vaultScope: "billing-keys",
       keyId: "kms-tenant-key-v1",
@@ -60,9 +57,7 @@ const BATCH_4_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Zero-Friction Importer & Interactive Templates",
     summary:
       "Manage staged imports from external formats into interactive Atelier site templates.",
-    endpoint: "/api/v2/zero-friction-importer",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/zero-friction-importer-interactive-templates",
+    ...r05Endpoints[18],
     samplePayload: {
       sourceFormat: "webflow",
       templateSlug: "saas-landing-v2",
@@ -77,9 +72,7 @@ const BATCH_4_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Stripe/Usage Metering & Self-Serve Billing",
     summary:
       "Record usage-based billing metrics across plan tiers and billing window boundaries.",
-    endpoint: "/api/v2/billing-metering",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/stripe-usage-metering-self-serve-billing",
+    ...r05Endpoints[19],
     samplePayload: {
       planTier: "pro",
       metricName: "edge_requests",

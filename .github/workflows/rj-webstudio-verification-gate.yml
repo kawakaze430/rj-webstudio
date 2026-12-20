@@ -98,17 +98,24 @@ jobs:
         run: pnpm --filter @webstudio-is/prisma-client exec prisma validate
       - name: Generate Prisma client
         run: pnpm --filter @webstudio-is/prisma-client generate
+      - name: Run foundation checks and initialize the pre-R05 schema
+        run: |
+          node --experimental-strip-types --test scripts/ci/r05-foundation.test.mjs
+          sed '/^model R05/,$d' packages/prisma-client/prisma/schema.prisma > "$RUNNER_TEMP/base.prisma"
+          pnpm --filter @webstudio-is/prisma-client exec prisma db push --schema "$RUNNER_TEMP/base.prisma" --skip-generate
       - name: Apply R05 migrations twice on a clean database
         shell: bash
         run: |
           set -euo pipefail
           files=(packages/prisma-client/prisma/migrations/*_r05_*/migration.sql)
-          (( ${#files[@]} >= 16 ))
+          (( ${#files[@]} >= 17 ))
           for pass in 1 2; do
             for migration in "${files[@]}"; do
               psql "$DIRECT_URL" -X -v ON_ERROR_STOP=1 -1 -f "$migration"
             done
           done
+      - name: Exercise real Prisma transactions and authenticated writes
+        run: pnpm exec tsx --conditions=webstudio apps/builder/scripts/r05-postgres.integration.ts
       - name: Format check
         run: pnpm exec oxfmt --check scripts/ci apps/builder/app/services/r05-auth-guard.server.ts apps/builder/app/services/r05-auth-guard.server.test.ts
       - name: Lint check
@@ -119,3 +126,10 @@ jobs:
           node scripts/ci/verify-pr-evidence.mjs --test-report /tmp/ci-gate-report.json
           ./apps/builder/node_modules/.bin/vitest run --config apps/builder/app/services/r05-auth-guard.vitest.config.ts --reporter=json --outputFile=/tmp/auth-guard-report.json
           node scripts/ci/verify-pr-evidence.mjs --test-report /tmp/auth-guard-report.json
+
+      - name: Run the Builder server suite
+        run: pnpm --filter @webstudio-is/builder exec vitest run --project core-server
+      - name: Check Builder types
+        run: pnpm --filter @webstudio-is/builder typecheck
+      - name: Build the Builder and exercise workspace navigation
+        run: pnpm --filter @webstudio-is/builder e2e r05-workspace

@@ -1,8 +1,6 @@
-import type {
-  AuditLedgerEntry,
-  Batch1StateRecord,
-  PrismaModelDelegate,
-} from "../r05-batch1/prisma-repositories.server";
+import type { Prisma } from "@webstudio-is/prisma-client";
+import type { AuditLedgerEntry } from "../r05-batch1/prisma-repositories.server";
+import { R05StateRepository, type StateRecord } from "../r05-state.server";
 
 export type Batch6FeatureKey =
   | "r05CommsDeliveryLogF26"
@@ -11,158 +9,18 @@ export type Batch6FeatureKey =
   | "r05AudioMediaSessionsF29"
   | "r05OcrExtractionJobsF30";
 
-export type Batch6StateRecord = Batch1StateRecord;
+export type Batch6StateRecord = StateRecord;
 export type Batch6AuditLedgerEntry = AuditLedgerEntry;
 
-export interface PrismaBatch6Client {
-  readonly r05CommsDeliveryLogF26: PrismaModelDelegate;
-  readonly r05EnterpriseScimSyncF27: PrismaModelDelegate;
-  readonly r05GraphSyncEntitiesF28: PrismaModelDelegate;
-  readonly r05AudioMediaSessionsF29: PrismaModelDelegate;
-  readonly r05OcrExtractionJobsF30: PrismaModelDelegate;
-  readonly r05Batch6AuditLedger: {
-    readonly findFirst: (args: {
-      readonly where: {
-        readonly tenantId: string;
-        readonly featureId?: string;
-      };
-      readonly orderBy?: { readonly createdAt: "asc" | "desc" };
-    }) => Promise<Batch6AuditLedgerEntry | null>;
-    readonly findMany: (args: {
-      readonly where: {
-        readonly tenantId: string;
-        readonly featureId?: string;
-      };
-      readonly orderBy?: { readonly createdAt: "asc" | "desc" };
-      readonly take?: number;
-    }) => Promise<readonly Batch6AuditLedgerEntry[]>;
-    readonly create: (args: {
-      readonly data: Record<string, unknown>;
-    }) => Promise<Batch6AuditLedgerEntry>;
-  };
-}
-
-export class PrismaR05Batch6Repository {
-  private readonly db: PrismaBatch6Client;
-
-  constructor(db: PrismaBatch6Client) {
-    this.db = db;
-  }
-
-  private delegate(modelKey: Batch6FeatureKey): PrismaModelDelegate {
-    return this.db[modelKey];
-  }
-
-  async findById(
-    modelKey: Batch6FeatureKey,
-    tenantId: string,
-    id: string
-  ): Promise<Batch6StateRecord | null> {
-    return this.delegate(modelKey).findFirst({
-      where: { id, tenantId, deletedAt: null },
+export class PrismaR05Batch6Repository extends R05StateRepository<Batch6FeatureKey> {
+  constructor(db: Prisma.TransactionClient) {
+    super(db, {
+      r05CommsDeliveryLogF26: db.r05CommsDeliveryLogF26,
+      r05EnterpriseScimSyncF27: db.r05EnterpriseScimSyncF27,
+      r05GraphSyncEntitiesF28: db.r05GraphSyncEntitiesF28,
+      r05AudioMediaSessionsF29: db.r05AudioMediaSessionsF29,
+      r05OcrExtractionJobsF30: db.r05OcrExtractionJobsF30,
     });
-  }
-
-  async findByIdempotencyKey(
-    modelKey: Batch6FeatureKey,
-    tenantId: string,
-    idempotencyKey: string
-  ): Promise<Batch6StateRecord | null> {
-    return this.delegate(modelKey).findFirst({
-      where: { tenantId, idempotencyKey },
-    });
-  }
-
-  async listByTenant(
-    modelKey: Batch6FeatureKey,
-    tenantId: string,
-    limit = 50
-  ): Promise<readonly Batch6StateRecord[]> {
-    return this.delegate(modelKey).findMany({
-      where: { tenantId, deletedAt: null },
-      orderBy: { updatedAt: "desc" },
-      take: limit,
-    });
-  }
-
-  async createRecord(
-    modelKey: Batch6FeatureKey,
-    params: {
-      readonly id: string;
-      readonly tenantId: string;
-      readonly idempotencyKey: string;
-      readonly status: string;
-      readonly payloadJson: unknown;
-      readonly extraMetaJson?: unknown;
-      readonly auditChecksum: string;
-      readonly degraded: boolean;
-    }
-  ): Promise<Batch6StateRecord> {
-    return this.delegate(modelKey).create({
-      data: {
-        id: params.id,
-        tenantId: params.tenantId,
-        idempotencyKey: params.idempotencyKey,
-        status: params.status,
-        version: 1,
-        payloadJson: params.payloadJson,
-        extraMetaJson: params.extraMetaJson ?? null,
-        auditChecksum: params.auditChecksum,
-        degraded: params.degraded,
-      },
-    });
-  }
-
-  async updateOptimistic(
-    modelKey: Batch6FeatureKey,
-    params: {
-      readonly id: string;
-      readonly tenantId: string;
-      readonly expectedVersion: number;
-      readonly status: string;
-      readonly payloadJson: unknown;
-      readonly extraMetaJson?: unknown;
-      readonly auditChecksum: string;
-      readonly degraded: boolean;
-    }
-  ): Promise<{
-    readonly updated: boolean;
-    readonly record: Batch6StateRecord | null;
-  }> {
-    const res = await this.delegate(modelKey).updateMany({
-      where: {
-        id: params.id,
-        tenantId: params.tenantId,
-        version: params.expectedVersion,
-        deletedAt: null,
-      },
-      data: {
-        status: params.status,
-        version: params.expectedVersion + 1,
-        payloadJson: params.payloadJson,
-        extraMetaJson: params.extraMetaJson ?? null,
-        auditChecksum: params.auditChecksum,
-        degraded: params.degraded,
-        updatedAt: new Date(),
-      },
-    });
-    if (res.count === 0) {
-      return { updated: false, record: null };
-    }
-    const latest = await this.findById(modelKey, params.tenantId, params.id);
-    return { updated: true, record: latest };
-  }
-
-  async softDelete(
-    modelKey: Batch6FeatureKey,
-    tenantId: string,
-    id: string
-  ): Promise<boolean> {
-    const res = await this.delegate(modelKey).updateMany({
-      where: { id, tenantId, deletedAt: null },
-      data: { deletedAt: new Date(), status: "DELETED" },
-    });
-    return res.count > 0;
   }
 
   async getLatestLedgerChecksum(
@@ -171,7 +29,7 @@ export class PrismaR05Batch6Repository {
   ): Promise<string> {
     const last = await this.db.r05Batch6AuditLedger.findFirst({
       where: { tenantId, featureId },
-      orderBy: { createdAt: "desc" },
+      orderBy: { sequence: "desc" },
     });
     return last?.auditChecksum ?? "GENESIS";
   }
@@ -207,7 +65,7 @@ export class PrismaR05Batch6Repository {
   ): Promise<readonly Batch6AuditLedgerEntry[]> {
     return this.db.r05Batch6AuditLedger.findMany({
       where: featureId ? { tenantId, featureId } : { tenantId },
-      orderBy: { createdAt: "desc" },
+      orderBy: { sequence: "desc" },
       take: limit,
     });
   }

@@ -12,6 +12,9 @@
     "declarationDir": null,
     "types": ["node"],
     "paths": {
+      "@webstudio-is/prisma-client": [
+        "../../../../packages/prisma-client/src/prisma.ts"
+      ],
       "vitest": ["../../node_modules/vitest"]
     }
   }
