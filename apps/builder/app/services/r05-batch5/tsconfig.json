@@ -1,0 +1,36 @@
+{
+  "extends": "../../../../../packages/tsconfig/base.json",
+  "include": [
+    "./**/*.ts",
+    "../r05-auth-guard.server.ts",
+    "../r05-auth-composition.server.ts",
+    "../r05-batch1/prisma-repositories.server.ts",
+    "../r05-batch1/resilience-and-crypto.server.ts",
+    "../../routes/api.v2.edge-caching.ts",
+    "../../routes/api.v2.rj_webstudio.edge-caching-streaming-latency-optimization.ts",
+    "../../routes/api.v2.crdt-multiplayer.ts",
+    "../../routes/api.v2.rj_webstudio.r11-crdt-multiplayer-co-editing-presence.ts",
+    "../../routes/api.v2.embedded-analytics.ts",
+    "../../routes/api.v2.rj_webstudio.r37-embedded-analytics-executive-dashboards.ts",
+    "../../routes/api.v2.pdf-export.ts",
+    "../../routes/api.v2.rj_webstudio.r01-deterministic-pdf-branded-report-export.ts",
+    "../../routes/api.v2.feature-flags.ts",
+    "../../routes/api.v2.rj_webstudio.r16-feature-flags-controlled-rollout-sdk.ts"
+  ],
+  "compilerOptions": {
+    "noEmit": true,
+    "skipLibCheck": true,
+    "declaration": false,
+    "emitDeclarationOnly": false,
+    "declarationDir": null,
+    "types": ["node"],
+    "paths": {
+      "~/*": ["../../*"],
+      "vitest": ["../../../../node_modules/vitest"],
+      "zod": ["../../../../node_modules/zod"],
+      "@webstudio-is/prisma-client": [
+        "../../../../../packages/prisma-client/src/prisma.ts"
+      ]
+    }
+  }
+}
