@@ -1,0 +1,92 @@
+name: RJ Webstudio Verification Gate
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rj-webstudio-gate-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  policy:
+    name: RJ Webstudio Policy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@20cf305ff2073d973412fa9b1e3a4f227bda3c76 # v2.12.0
+        with:
+          egress-policy: audit
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - name: Verify PR evidence and diff
+        if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          printf '%s' "$PR_BODY" > /tmp/pr-body.md
+          git diff "${BASE_SHA}...${HEAD_SHA}" > /tmp/pr.diff
+          node scripts/ci/verify-pr-evidence.mjs --pr-body /tmp/pr-body.md --diff /tmp/pr.diff
+
+  verification-gate:
+    name: RJ Webstudio Verification Gate
+    needs: [policy]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - name: Fail if policy job did not succeed
+        if: needs.policy.result != 'success'
+        run: |
+          echo "RJ Webstudio Policy job failed (result=${{ needs.policy.result }})." >&2
+          exit 1
+      - name: Harden Runner
+        uses: step-security/harden-runner@20cf305ff2073d973412fa9b1e3a4f227bda3c76 # v2.12.0
+        with:
+          egress-policy: audit
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Setup pnpm
+        uses: pnpm/action-setup@a7487c7e89a18df4991f7f222e4898a00d66ddda # v4.1.0
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+          cache: pnpm
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Validate Prisma schema
+        run: DATABASE_URL="postgresql://localhost:5432/webstudio" DIRECT_URL="postgresql://localhost:5432/webstudio" pnpm --filter @webstudio-is/prisma-client exec prisma validate
+      - name: Format check
+        run: pnpm exec oxfmt --check scripts/ci apps/builder/app/services/r05-auth-guard.server.ts apps/builder/app/services/r05-auth-guard.server.test.ts
+      - name: Lint check
+        run: pnpm exec oxlint --deny-warnings scripts/ci apps/builder/app/services/r05-auth-guard.server.ts apps/builder/app/services/r05-auth-guard.server.test.ts
+      - name: Run CI policy and auth guard tests with JSON report
+        run: |
+          ./apps/builder/node_modules/.bin/vitest run --config scripts/ci/vitest.config.ts --reporter=json --outputFile=/tmp/ci-gate-report.json
+          node scripts/ci/verify-pr-evidence.mjs --test-report /tmp/ci-gate-report.json
+          ./apps/builder/node_modules/.bin/vitest run --config apps/builder/app/services/r05-auth-guard.vitest.config.ts --reporter=json --outputFile=/tmp/auth-guard-report.json
+          node scripts/ci/verify-pr-evidence.mjs --test-report /tmp/auth-guard-report.json

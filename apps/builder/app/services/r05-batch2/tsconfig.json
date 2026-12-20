@@ -1,0 +1,36 @@
+{
+  "extends": "../../../../../packages/tsconfig/base.json",
+  "include": [
+    "./**/*.ts",
+    "../r05-auth-guard.server.ts",
+    "../r05-auth-composition.server.ts",
+    "../r05-batch1/prisma-repositories.server.ts",
+    "../r05-batch1/resilience-and-crypto.server.ts",
+    "../../routes/api.v2.cwv-optimizer.ts",
+    "../../routes/api.v2.rj_webstudio.core-web-vitals-optimizer.ts",
+    "../../routes/api.v2.multi-brand-themes.ts",
+    "../../routes/api.v2.rj_webstudio.multi-brand-theme-switcher.ts",
+    "../../routes/api.v2.mfe-exporter.ts",
+    "../../routes/api.v2.rj_webstudio.embeddable-micro-frontend-exporter.ts",
+    "../../routes/api.v2.rebac-isolation.ts",
+    "../../routes/api.v2.rj_webstudio.r22-authzed-rebac-tenant-isolation.ts",
+    "../../routes/api.v2.ai-router.ts",
+    "../../routes/api.v2.rj_webstudio.r38-unified-ai-router-dlp-guardrails.ts"
+  ],
+  "compilerOptions": {
+    "noEmit": true,
+    "skipLibCheck": true,
+    "declaration": false,
+    "emitDeclarationOnly": false,
+    "declarationDir": null,
+    "types": ["node"],
+    "paths": {
+      "~/*": ["../../*"],
+      "vitest": ["../../../../node_modules/vitest"],
+      "zod": ["../../../../node_modules/zod"],
+      "@webstudio-is/prisma-client": [
+        "../../../../../packages/prisma-client/src/prisma.ts"
+      ]
+    }
+  }
+}
