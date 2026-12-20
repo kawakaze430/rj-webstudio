@@ -1,0 +1,10 @@
+# Phase 0 Engineering Governance, CI, and Auth Guard Ownership
+# Changes to any path below require explicit approval from @kawakaze430.
+
+/.github/workflows/ @kawakaze430
+/scripts/ci/ @kawakaze430
+/ci/ @kawakaze430
+/docs/engineering/ @kawakaze430
+/apps/builder/app/services/r05-auth-guard.server.ts @kawakaze430
+/AGENTS.md @kawakaze430
+/CONTRIBUTING.md @kawakaze430
