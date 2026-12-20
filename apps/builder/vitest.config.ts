@@ -35,7 +35,7 @@ const serverProject = {
   extends: "./vitest.config.ts",
   test: {
     name: "core-server",
-    include: [nodeTestGlob],
+    include: [nodeTestGlob, "app/services/r05-batch*/__tests__/**/*.test.ts"],
     environment: "node",
   },
 };
@@ -87,7 +87,11 @@ const projects = [
 export default defineConfig({
   optimizeDeps: {
     // Browser dependency discovery must skip Node-only tests and their imports.
-    entries: ["app/**/*.{test,spec}.{ts,tsx}", `!app/${nodeTestGlob}`],
+    entries: [
+      "app/**/*.{test,spec}.{ts,tsx}",
+      `!app/${nodeTestGlob}`,
+      "!app/services/r05-batch*/__tests__/**/*.test.ts",
+    ],
     include: [
       "react/jsx-dev-runtime",
       "react-router-dom",
@@ -105,6 +109,10 @@ export default defineConfig({
       {
         find: "~",
         replacement: resolve("app"),
+      },
+      {
+        find: "@webstudio-is/prisma-client",
+        replacement: resolve("../../packages/prisma-client/src/prisma.ts"),
       },
     ],
     conditions: ["webstudio", "browser", "development|production"],
