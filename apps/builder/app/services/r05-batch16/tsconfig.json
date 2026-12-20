@@ -1,0 +1,34 @@
+{
+  "extends": "../../../../../packages/tsconfig/base.json",
+  "include": [
+    "./**/*.ts",
+    "../r05-auth-guard.server.ts",
+    "../r05-auth-composition.server.ts",
+    "../../routes/api.v2.legacy-importer-v2.ts",
+    "../../routes/api.v2.rj_webstudio.legacy-wordpress-webflow-framer-importer-v2.ts",
+    "../../routes/api.v2.edge-personalization.ts",
+    "../../routes/api.v2.rj_webstudio.edge-side-personalization-rules-for-r26-crm-segments.ts",
+    "../../routes/api.v2.brand-evolution.ts",
+    "../../routes/api.v2.rj_webstudio.generative-brand-system-evolution-layout-critique.ts",
+    "../../routes/api.v2.open-weight-ai-strategy.ts",
+    "../../routes/api.v2.rj_webstudio.open-weight-ai-model-research-gpu-fine-tuning-strategy.ts",
+    "../../routes/api.v2.autonomous-nl-exec.ts",
+    "../../routes/api.v2.rj_webstudio.autonomous-natural-language-ai-execution.ts"
+  ],
+  "compilerOptions": {
+    "noEmit": true,
+    "skipLibCheck": true,
+    "declaration": false,
+    "emitDeclarationOnly": false,
+    "declarationDir": null,
+    "types": ["node"],
+    "paths": {
+      "~/*": ["../../*"],
+      "vitest": ["../../../../node_modules/vitest"],
+      "zod": ["../../../../node_modules/zod"],
+      "@webstudio-is/prisma-client": [
+        "../../../../../packages/prisma-client/src/prisma.ts"
+      ]
+    }
+  }
+}
