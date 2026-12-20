@@ -103,8 +103,17 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
 
-      - run: |
-          pnpm oxfmt --check
+      - name: Generate workspace Prisma types
+        run: pnpm --filter @webstudio-is/prisma-client generate
+
+      - name: Check formatting and show required changes on failure
+        run: |
+          pnpm oxfmt --check || {
+            pnpm exec oxfmt
+            git diff --stat
+            git diff -- .github apps/builder/app/services/r05* apps/builder/app/dashboard apps/builder/app/routes/_ui.dashboard* apps/builder/app/components/r05* scripts/ci
+            exit 1
+          }
 
       - name: Lint
         run: |

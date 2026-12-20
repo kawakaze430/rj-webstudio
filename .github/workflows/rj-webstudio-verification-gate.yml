@@ -24,7 +24,7 @@ jobs:
       pull-requests: read
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@20cf305ff2073d973412fa9b1e3a4f227bda3c76 # v2.12.0
+        uses: step-security/harden-runner@0634a2670c59f64b4a01f0f96f84700a4088b9f0 # v2.12.0
         with:
           egress-policy: audit
       - name: Checkout repository
@@ -52,7 +52,23 @@ jobs:
     needs: [policy]
     if: always()
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 35
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: r05_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d r05_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/r05_ci
+      DIRECT_URL: postgresql://postgres:postgres@127.0.0.1:5432/r05_ci
+      PRISMA_BINARY_TARGET: '["native"]'
     permissions:
       contents: read
     steps:
@@ -62,7 +78,7 @@ jobs:
           echo "RJ Webstudio Policy job failed (result=${{ needs.policy.result }})." >&2
           exit 1
       - name: Harden Runner
-        uses: step-security/harden-runner@20cf305ff2073d973412fa9b1e3a4f227bda3c76 # v2.12.0
+        uses: step-security/harden-runner@0634a2670c59f64b4a01f0f96f84700a4088b9f0 # v2.12.0
         with:
           egress-policy: audit
       - name: Checkout repository
@@ -79,7 +95,20 @@ jobs:
       - name: Install frozen dependencies
         run: pnpm install --frozen-lockfile
       - name: Validate Prisma schema
-        run: DATABASE_URL="postgresql://localhost:5432/webstudio" DIRECT_URL="postgresql://localhost:5432/webstudio" pnpm --filter @webstudio-is/prisma-client exec prisma validate
+        run: pnpm --filter @webstudio-is/prisma-client exec prisma validate
+      - name: Generate Prisma client
+        run: pnpm --filter @webstudio-is/prisma-client generate
+      - name: Apply R05 migrations twice on a clean database
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=(packages/prisma-client/prisma/migrations/*_r05_*/migration.sql)
+          (( ${#files[@]} >= 16 ))
+          for pass in 1 2; do
+            for migration in "${files[@]}"; do
+              psql "$DIRECT_URL" -X -v ON_ERROR_STOP=1 -1 -f "$migration"
+            done
+          done
       - name: Format check
         run: pnpm exec oxfmt --check scripts/ci apps/builder/app/services/r05-auth-guard.server.ts apps/builder/app/services/r05-auth-guard.server.test.ts
       - name: Lint check

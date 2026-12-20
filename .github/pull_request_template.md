@@ -14,7 +14,7 @@ Part of #
 | Layer 3: Server Auth / Zod REST + Slug Aliases |                          |                    |
 | Layer 4: Mounted Remix UI + Regression Tests   |                          |                    |
 
-## Before-Fix / Negative-Case Proof
+## Negative-Case / Before-Fix Proof
 
 <!-- Document concrete negative-case tests (e.g., spoofed x-tenant-id/x-actor-id/x-actor-roles/x-actor-permissions headers rejected with 401/403, invalid Zod payloads rejected with 400/422, cross-tenant access denied) and before-fix failure reproduction where applicable. -->
 
@@ -22,7 +22,7 @@ Part of #
 - **Cross-Tenant / Permission Denial:**
 - **Invalid Payload / Edge Case:**
 
-## Exact Verification Commands & Results
+## Verification Commands & Results
 
 ```bash
 pnpm --filter @webstudio-is/prisma-client exec prisma validate
@@ -42,7 +42,7 @@ node scripts/ci/verify-pr-evidence.mjs --test-report test-report.json --diff pr.
 - `vitest run --reporter=json`:
 - `verify-pr-evidence.mjs`:
 
-## Production & Governance Checklist (All 8 Items Required)
+## Checklist
 
 - [ ] **1. Prisma Schema & Migrations:** All runtime persistence uses PostgreSQL via Prisma models and SQL migrations (zero in-memory `Map`/array runtime stores).
 - [ ] **2. Real Cryptography & Resilience:** Cryptographic operations use real Node.js `crypto` primitives and mutations implement proper error/resilience handling.
