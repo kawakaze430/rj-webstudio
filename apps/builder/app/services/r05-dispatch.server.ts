@@ -11,7 +11,9 @@ import {
   runR05Operation,
 } from "./r05-request.server";
 
-export const dispatchR05 = async (args: LoaderFunctionArgs | ActionFunctionArgs) => {
+export const dispatchR05 = async (
+  args: LoaderFunctionArgs | ActionFunctionArgs
+) => {
   const { request } = args;
   const { pathname } = new URL(request.url);
   const resource = resources.find(
@@ -33,6 +35,11 @@ export const dispatchR05 = async (args: LoaderFunctionArgs | ActionFunctionArgs)
     return requestFailure(503, "R05_CONFIGURATION_REQUIRED");
   }
   const read = ["GET", "HEAD"].includes(request.method);
+  const requiredRole = read
+    ? "viewer"
+    : request.method === "DELETE"
+      ? "admin"
+      : "editor";
   try {
     // Resolve the signed Remix session outside the row lock. Membership
     // and revoked credentials are checked again inside the transaction.
@@ -44,6 +51,22 @@ export const dispatchR05 = async (args: LoaderFunctionArgs | ActionFunctionArgs)
       (env.AUTH_SECRET?.trim().length ?? 0) >= 16
         ? await resolveR05Session(request)
         : null;
+    const options = {
+      signingSecret,
+      resolveSessionCookie: async () => session,
+    };
+    // Reject unauthorized uploads before decoding JSON. Never hold a database
+    // connection while awaiting the request stream.
+    if (!read) {
+      const access = await authenticateR05Request(
+        request,
+        createPrismaAuthGuardDeps({ ...options, db: prisma }),
+        { requiredRole }
+      );
+      if (!access.ok) {
+        return access.response;
+      }
+    }
     const identity = await mutationIdentity(request);
     if (identity instanceof Response) {
       return identity;
@@ -51,13 +74,9 @@ export const dispatchR05 = async (args: LoaderFunctionArgs | ActionFunctionArgs)
     const handler = await resource.load();
     return await prisma.$transaction(
       async (db) => {
-        const auth = createPrismaAuthGuardDeps({
-          db,
-          signingSecret,
-          resolveSessionCookie: async () => session,
-        });
+        const auth = createPrismaAuthGuardDeps({ ...options, db });
         const result = await authenticateR05Request(request, auth, {
-          requiredRole: read ? "viewer" : "editor",
+          requiredRole,
         });
         if (!result.ok) {
           return result.response;

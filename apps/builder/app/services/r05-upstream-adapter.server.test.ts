@@ -11,7 +11,7 @@ import {
 const TEST_SECRET = "r05-upstream-adapter-signing-secret-32-chars!!";
 
 describe("r05-upstream-adapter.server", () => {
-  it("falls back to local-deterministic mode when env var is unconfigured", async () => {
+  it("reports degraded delivery when the endpoint is missing", async () => {
     const cb = new TenantCircuitBreaker(5, 30_000);
     const result = await dispatchSignedUpstream({
       tenantId: "tenant-a",
@@ -25,8 +25,8 @@ describe("r05-upstream-adapter.server", () => {
     });
 
     expect(result.dispatched).toBe(false);
-    expect(result.degraded).toBe(false);
-    expect(result.mode).toBe("local-deterministic");
+    expect(result.degraded).toBe(true);
+    expect(result.mode).toBe("unconfigured");
     expect(result.reason).toBe("ENV_UNCONFIGURED:R05_CRDT_UPSTREAM_URL");
   });
 

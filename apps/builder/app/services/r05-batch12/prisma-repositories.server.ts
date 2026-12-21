@@ -55,6 +55,12 @@ export class PrismaR05Batch12Repository extends R05StateRepository<Batch12Featur
       orderBy: { sequence: "desc" },
     });
     const prevHash = previous?.entryHash ?? "GENESIS_BATCH12";
+    const detailJson = jsonValue(
+      input.detailJson ?? {
+        payloadDigest: input.payloadDigest ?? null,
+        costUnits: input.costUnits ?? 1,
+      }
+    );
     const entryHash = sha256Canonical({
       prevHash,
       tenantId: input.tenantId,
@@ -62,10 +68,7 @@ export class PrismaR05Batch12Repository extends R05StateRepository<Batch12Featur
       actorId: input.actorId,
       action: input.action,
       entityId: input.entityId ?? "batch12",
-      detailJson: jsonValue(input.detailJson ?? {
-        payloadDigest: input.payloadDigest ?? null,
-        costUnits: input.costUnits ?? 1,
-      }),
+      detailJson,
     });
     return this.db.r05Batch12AuditLedger.create({
       data: {
@@ -77,10 +80,7 @@ export class PrismaR05Batch12Repository extends R05StateRepository<Batch12Featur
         entityId: input.entityId ?? "batch12",
         prevHash,
         entryHash,
-        detailJson: jsonValue(input.detailJson ?? {
-          payloadDigest: input.payloadDigest ?? null,
-          costUnits: input.costUnits ?? 1,
-        }),
+        detailJson,
       },
     });
   }

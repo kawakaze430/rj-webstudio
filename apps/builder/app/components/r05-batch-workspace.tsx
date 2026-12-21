@@ -120,9 +120,7 @@ const FeatureWorkspace = ({
   const [createJson, setCreateJson] = useState<string>(() =>
     JSON.stringify(activeFeature?.samplePayload ?? {}, null, 2)
   );
-  const [idempotencyKey, setIdempotencyKey] = useState(() =>
-    crypto.randomUUID().toString()
-  );
+  const [idempotencyKey, setIdempotencyKey] = useState("");
 
   const [inspectedRecord, setInspectedRecord] =
     useState<GenericR05Record | null>(null);
@@ -220,15 +218,19 @@ const FeatureWorkspace = ({
         setErrorMsg(apiError(body, response.status));
         return;
       }
-      setIdempotencyKey(crypto.randomUUID());
+      if (!body) {
+        setErrorMsg("No receipt received. Retry with the same key.");
+        return;
+      }
+      setIdempotencyKey("");
       setStatusMsg(
-        `Created ${activeFeature.id} record (HTTP ${String(response.status)}).`
+        body.idempotentReplay
+          ? "Already processed. Reloading the latest records."
+          : `Created ${activeFeature.id} record.`
       );
-      if (body && typeof body === "object") {
-        const created = (body.record ?? body.item ?? body) as GenericR05Record;
-        if (typeof created.id === "string") {
-          setInspectedRecord(created);
-        }
+      const created = (body.record ?? body.item ?? body) as GenericR05Record;
+      if (typeof created.id === "string") {
+        setInspectedRecord(created);
       }
       await loadRecords();
     } catch (err) {
@@ -297,7 +299,7 @@ const FeatureWorkspace = ({
       > | null;
       if (response.status === 409) {
         setErrorMsg(
-          "Optimistic locking conflict (HTTP 409): record version changed on server. Reload and retry."
+          "This record changed. Reload it before editing again."
         );
         return;
       }
@@ -639,7 +641,8 @@ const FeatureWorkspace = ({
             type="text"
             value={idempotencyKey}
             onChange={(e) => setIdempotencyKey(e.target.value)}
-            placeholder="e.g. req-2026-001"
+            placeholder="Generated when you submit"
+            maxLength={200}
             style={{
               width: "100%",
               boxSizing: "border-box",

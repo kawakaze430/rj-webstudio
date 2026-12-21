@@ -5,6 +5,7 @@ import {
   type AuthGuardDependencies,
   type VerifiedPrincipal,
 } from "./r05-auth-guard.server";
+import { readMutation } from "./r05-mutation.server";
 import {
   TenantCircuitBreaker,
   TenantRateLimiter,
@@ -71,22 +72,19 @@ export const requestFailure = (status: number, code: string) =>
   buildNoStoreJsonResponse({ error: { code } }, status);
 
 export const mutationIdentity = async (request: Request) => {
-  if (request.method !== "POST") {
+  const mutation = await readMutation(request);
+  if (!mutation) {
     return null;
   }
-  const key = request.headers.get("idempotency-key")?.trim();
-  if (!key || key.length > 200) {
-    return requestFailure(400, "INVALID_IDEMPOTENCY_KEY");
+  if ("status" in mutation) {
+    return requestFailure(mutation.status, mutation.code);
   }
-  if (request.headers.get("content-type")?.split(";")[0] !== "application/json") {
-    return requestFailure(415, "JSON_REQUIRED");
+  const { key, method, query, payload } = mutation;
+  if (!key) {
+    return null;
   }
   try {
-    const payload: unknown = await request.clone().json();
-    if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
-      return requestFailure(400, "INVALID_JSON_OBJECT");
-    }
-    return { key, requestHash: sha256Canonical(payload) };
+    return { key, requestHash: sha256Canonical({ method, query, payload }) };
   } catch {
     return requestFailure(400, "INVALID_JSON");
   }
@@ -120,7 +118,10 @@ const execute = async (input: Operation, scope: Scope) => {
         return requestFailure(409, "IDEMPOTENCY_CONFLICT");
       }
       // Do not return a cached document after deletion or a permission change.
-      return buildNoStoreJsonResponse({ featureId, idempotentReplay: true }, 200);
+      return buildNoStoreJsonResponse(
+        { featureId, idempotentReplay: true },
+        200
+      );
     }
   }
 

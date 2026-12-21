@@ -18,7 +18,12 @@ export type StateRecord = {
 
 type Mutation = Pick<
   StateRecord,
-  "tenantId" | "status" | "payloadJson" | "extraMetaJson" | "auditChecksum" | "degraded"
+  | "tenantId"
+  | "status"
+  | "payloadJson"
+  | "extraMetaJson"
+  | "auditChecksum"
+  | "degraded"
 >;
 
 type Where = {
@@ -69,7 +74,17 @@ export const jsonValue = (value: unknown): Prisma.InputJsonValue => {
   if (value == null) {
     throw new TypeError("A JSON payload is required.");
   }
-  return JSON.parse(JSON.stringify(value));
+  const text = JSON.stringify(value, (_key, field) => {
+    if (typeof field === "number" && !Number.isFinite(field)) {
+      throw new TypeError("JSON numbers must be finite.");
+    }
+    return field;
+  });
+  const result = JSON.parse(text);
+  if (result === null) {
+    throw new TypeError("A JSON payload is required.");
+  }
+  return result;
 };
 
 const changes = (input: Mutation) => ({

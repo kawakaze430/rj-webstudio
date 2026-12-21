@@ -111,17 +111,16 @@ const loadDashboardData = async (request: Request) => {
     }
   }
 
-  // When the workspace owner's plan has been downgraded, non-owner members
-  // must not see shared projects on reload. The owner keeps seeing their
-  // own projects because they own them regardless of plan status.
+  const downgraded = isDowngradedForMember(currentWorkspace);
   if (
     /^\/dashboard\/r05(?:-batch-\d+)?\/?$/.test(url.pathname) &&
-    !canOpenR05(role, currentWorkspaceId, isDowngradedForMember(currentWorkspace))
+    !canOpenR05(role, currentWorkspaceId, downgraded)
   ) {
     throw new Response("Workspace access required", { status: 403 });
   }
 
-  const projects = isDowngradedForMember(currentWorkspace)
+  // A downgrade removes shared projects from the member view on reload.
+  const projects = downgraded
     ? []
     : await dashboardProjectCaller(context).findMany(findManyInput);
 

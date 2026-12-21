@@ -20,7 +20,7 @@ export interface UpstreamDispatchInput {
 export interface UpstreamDispatchResult {
   readonly dispatched: boolean;
   readonly degraded: boolean;
-  readonly mode: "upstream-live" | "local-deterministic" | "degraded-fallback";
+  readonly mode: "upstream-live" | "unconfigured" | "degraded-fallback";
   readonly endpointUrl: string | null;
   readonly statusCode: number | null;
   readonly signatureHex: string | null;
@@ -52,7 +52,7 @@ export const validateUpstreamUrl = (
   if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
     return { ok: false, reason: `DISALLOWED_PROTOCOL:${parsed.protocol}` };
   }
-  const host = parsed.hostname.toLowerCase();
+  const host = parsed.hostname.toLowerCase().replace(/\.$/, "");
   if (BLOCKED_HOSTS.has(host)) {
     return { ok: false, reason: "SSRF_METADATA_HOST_BLOCKED" };
   }
@@ -62,7 +62,8 @@ export const validateUpstreamUrl = (
   if (!allowLoopback && LOOPBACK_HOSTS.has(host)) {
     return { ok: false, reason: "SSRF_LOOPBACK_HOST_BLOCKED" };
   }
-  if (parsed.protocol !== "https:" && !(allowLoopback && LOOPBACK_HOSTS.has(host))) {
+  const local = allowLoopback && LOOPBACK_HOSTS.has(host);
+  if (parsed.protocol !== "https:" && !local) {
     return { ok: false, reason: "HTTPS_REQUIRED" };
   }
   return { ok: true, url: parsed };
@@ -78,8 +79,8 @@ export const dispatchSignedUpstream = async (
   if (rawEndpoint.length === 0) {
     return {
       dispatched: false,
-      degraded: false,
-      mode: "local-deterministic",
+      degraded: true,
+      mode: "unconfigured",
       endpointUrl: null,
       statusCode: null,
       signatureHex: null,
@@ -98,7 +99,7 @@ export const dispatchSignedUpstream = async (
       dispatched: false,
       degraded: true,
       mode: "degraded-fallback",
-      endpointUrl: rawEndpoint,
+      endpointUrl: null,
       statusCode: null,
       signatureHex: null,
       latencyMs: Date.now() - startedAt,
@@ -112,7 +113,7 @@ export const dispatchSignedUpstream = async (
       dispatched: false,
       degraded: true,
       mode: "degraded-fallback",
-      endpointUrl: validation.url.toString(),
+      endpointUrl: validation.url.origin,
       statusCode: null,
       signatureHex: null,
       latencyMs: Date.now() - startedAt,
@@ -151,20 +152,15 @@ export const dispatchSignedUpstream = async (
       signal: AbortSignal.timeout(timeoutMs),
     });
 
-    let parsedBody: unknown = null;
-    try {
-      parsedBody = await response.json();
-    } catch {
-      parsedBody = null;
-    }
-
+    const body = await response.text();
+    const parsedBody: unknown = body.trim() ? JSON.parse(body) : null;
     if (!response.ok) {
       input.circuitBreaker.recordFailure(input.tenantId);
       return {
         dispatched: false,
         degraded: true,
         mode: "degraded-fallback",
-        endpointUrl: validation.url.toString(),
+        endpointUrl: validation.url.origin,
         statusCode: response.status,
         signatureHex,
         latencyMs: Date.now() - startedAt,
@@ -178,7 +174,7 @@ export const dispatchSignedUpstream = async (
       dispatched: true,
       degraded: false,
       mode: "upstream-live",
-      endpointUrl: validation.url.toString(),
+      endpointUrl: validation.url.origin,
       statusCode: response.status,
       signatureHex,
       latencyMs: Date.now() - startedAt,
@@ -187,12 +183,17 @@ export const dispatchSignedUpstream = async (
     };
   } catch (err) {
     input.circuitBreaker.recordFailure(input.tenantId);
-    const message = err instanceof Error ? err.message : "UPSTREAM_FETCH_ERROR";
+    const message =
+      err instanceof SyntaxError
+        ? "INVALID_UPSTREAM_JSON"
+        : err instanceof Error && err.name === "TimeoutError"
+          ? "UPSTREAM_TIMEOUT"
+          : "UPSTREAM_FETCH_ERROR";
     return {
       dispatched: false,
       degraded: true,
       mode: "degraded-fallback",
-      endpointUrl: validation.url.toString(),
+      endpointUrl: validation.url.origin,
       statusCode: null,
       signatureHex,
       latencyMs: Date.now() - startedAt,
