@@ -1,0 +1,135 @@
+name: RJ Webstudio Verification Gate
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rj-webstudio-gate-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  policy:
+    name: RJ Webstudio Policy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@0634a2670c59f64b4a01f0f96f84700a4088b9f0 # v2.12.0
+        with:
+          egress-policy: audit
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - name: Verify PR evidence and diff
+        if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          printf '%s' "$PR_BODY" > /tmp/pr-body.md
+          git diff "${BASE_SHA}...${HEAD_SHA}" > /tmp/pr.diff
+          node scripts/ci/verify-pr-evidence.mjs --pr-body /tmp/pr-body.md --diff /tmp/pr.diff
+
+  verification-gate:
+    name: RJ Webstudio Verification Gate
+    needs: [policy]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: r05_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d r05_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/r05_ci
+      DIRECT_URL: postgresql://postgres:postgres@127.0.0.1:5432/r05_ci
+      PRISMA_BINARY_TARGET: '["native"]'
+    permissions:
+      contents: read
+    steps:
+      - name: Fail if policy job did not succeed
+        if: needs.policy.result != 'success'
+        run: |
+          echo "RJ Webstudio Policy job failed (result=${{ needs.policy.result }})." >&2
+          exit 1
+      - name: Harden Runner
+        uses: step-security/harden-runner@0634a2670c59f64b4a01f0f96f84700a4088b9f0 # v2.12.0
+        with:
+          egress-policy: audit
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Setup pnpm
+        uses: pnpm/action-setup@a7487c7e89a18df4991f7f222e4898a00d66ddda # v4.1.0
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+          cache: pnpm
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Validate Prisma schema
+        run: pnpm --filter @webstudio-is/prisma-client exec prisma validate
+      - name: Generate Prisma client
+        run: pnpm --filter @webstudio-is/prisma-client generate
+      - name: Run foundation checks and initialize the pre-R05 schema
+        run: |
+          node --experimental-strip-types --test scripts/ci/r05-foundation.test.mjs
+          sed '/^model R05/,$d' packages/prisma-client/prisma/schema.prisma > "$RUNNER_TEMP/base.prisma"
+          pnpm --filter @webstudio-is/prisma-client exec prisma db push --schema "$RUNNER_TEMP/base.prisma" --skip-generate
+      - name: Apply R05 migrations twice on a clean database
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=(packages/prisma-client/prisma/migrations/*_r05_*/migration.sql)
+          (( ${#files[@]} >= 17 ))
+          for pass in 1 2; do
+            for migration in "${files[@]}"; do
+              psql "$DIRECT_URL" -X -v ON_ERROR_STOP=1 -1 -f "$migration"
+            done
+          done
+      - name: Exercise real Prisma transactions and authenticated writes
+        run: pnpm exec tsx --conditions=webstudio apps/builder/scripts/r05-postgres.integration.ts
+      - name: Format check
+        run: pnpm exec oxfmt --check scripts/ci apps/builder/app/services/r05-auth-guard.server.ts apps/builder/app/services/r05-auth-guard.server.test.ts
+      - name: Lint check
+        run: pnpm exec oxlint --deny-warnings scripts/ci apps/builder/app/services/r05-auth-guard.server.ts apps/builder/app/services/r05-auth-guard.server.test.ts
+      - name: Run CI policy and auth guard tests with JSON report
+        run: |
+          ./apps/builder/node_modules/.bin/vitest run --config scripts/ci/vitest.config.ts --reporter=json --outputFile=/tmp/ci-gate-report.json
+          node scripts/ci/verify-pr-evidence.mjs --test-report /tmp/ci-gate-report.json
+          ./apps/builder/node_modules/.bin/vitest run --config apps/builder/app/services/r05-auth-guard.vitest.config.ts --reporter=json --outputFile=/tmp/auth-guard-report.json
+          node scripts/ci/verify-pr-evidence.mjs --test-report /tmp/auth-guard-report.json
+
+      - name: Run the Builder server suite
+        run: pnpm --filter @webstudio-is/builder exec vitest run --project core-server
+      - name: Check Builder types
+        run: pnpm --filter @webstudio-is/builder typecheck
+      - name: Build the Builder and exercise workspace navigation
+        run: pnpm --filter @webstudio-is/builder e2e r05-workspace

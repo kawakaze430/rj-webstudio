@@ -78,6 +78,42 @@ jobs:
           script: ${{ matrix.suite.script }}
           browsers: ${{ matrix.suite.browsers }}
 
+  # The upstream test matrix only runs on webstudio-is/webstudio. Exercise
+  # the full workspace on the foundation PR with read-only access and no
+  # deployment environment or external credentials.
+  foundation:
+    if: github.event_name == 'pull_request' && github.head_ref == 'prod/foundation-80pr'
+    name: Foundation ${{ matrix.task }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [test, build]
+    env:
+      DATABASE_URL: postgres://
+      AUTH_SECRET: test
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/ci-setup
+        with:
+          run-scripts: "true"
+      - name: Generate workspace Prisma types
+        run: pnpm --filter @webstudio-is/prisma-client generate
+      - name: Install test browsers
+        if: matrix.task == 'test'
+        run: |
+          pnpm --filter @webstudio-is/sdk-components-animation exec playwright install --with-deps chromium firefox
+          pnpm --filter @webstudio-is/builder exec playwright install chromium
+      - name: Run all workspace tests
+        if: matrix.task == 'test'
+        run: pnpm -r test
+      - name: Build all production packages
+        if: matrix.task == 'build'
+        run: pnpm build
+
   checks:
     timeout-minutes: 25
 
@@ -103,8 +139,17 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
 
-      - run: |
-          pnpm oxfmt --check
+      - name: Generate workspace Prisma types
+        run: pnpm --filter @webstudio-is/prisma-client generate
+
+      - name: Check formatting and show required changes on failure
+        run: |
+          pnpm oxfmt --check || {
+            pnpm exec oxfmt
+            git diff --stat
+            git diff -- .github apps/builder/app/services/r05* apps/builder/app/dashboard apps/builder/app/routes/_ui.dashboard* apps/builder/app/components/r05* scripts/ci
+            exit 1
+          }
 
       - name: Lint
         run: |

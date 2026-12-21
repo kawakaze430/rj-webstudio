@@ -2,7 +2,6 @@
   "extends": "@webstudio-is/tsconfig/base.json",
   "include": ["app", "**/*.ts", "**/*.tsx", "../../@types/**/*.d.ts"],
   "exclude": ["node_modules", "party"],
-
   "compilerOptions": {
     "target": "ES2023",
     "types": [
@@ -12,9 +11,11 @@
       "react-dom/canary",
       "@types/dom-navigation"
     ],
-
     "paths": {
-      "~/*": ["./app/*"]
+      "~/*": ["./app/*"],
+      "@webstudio-is/prisma-client": [
+        "../../packages/prisma-client/src/prisma.ts"
+      ]
     },
     "declaration": false,
     "emitDeclarationOnly": false,

@@ -59,13 +59,13 @@ model Asset {
 }
 
 model AssetFileMetadata {
-  projectId          String
-  assetId            String
-  revision           String
-  document           Json
-  createdAt          DateTime @default(now()) @db.Timestamptz(3)
-  updatedAt          DateTime @default(now()) @updatedAt @db.Timestamptz(3)
-  asset              Asset    @relation(fields: [assetId, projectId], references: [id, projectId], onDelete: Cascade)
+  projectId String
+  assetId   String
+  revision  String
+  document  Json
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+  asset     Asset    @relation(fields: [assetId, projectId], references: [id, projectId], onDelete: Cascade)
 
   @@id([projectId, assetId])
 }
@@ -278,10 +278,10 @@ enum DomainStatus {
 // In the future we can update this table using queue, n8n or temporal workflows.
 // As of now updates are done during UI interactions
 model Domain {
-  id        String   @id @default(uuid())
-  domain    String   @unique
-  createdAt DateTime @default(now()) @db.Timestamptz(3)
-  updatedAt DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+  id                       String    @id @default(uuid())
+  domain                   String    @unique
+  createdAt                DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt                DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
   /// Last provider status-check attempt; independent of state-change updatedAt.
   lastStatusCheckAttemptAt DateTime? @db.Timestamptz(3)
 
@@ -390,4 +390,1875 @@ view ApprovedMarketplaceProduct {
   projectId          String  @id
   marketplaceProduct String
   authorizationToken String?
+}
+
+// ============================================================================
+// R05 Batch 1 (R05-F01..R05-F05) Production State & Immutable Audit Ledger
+// ============================================================================
+
+model R05CoreF01State {
+  id             String    @id
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, updatedAt])
+  @@index([tenantId, deletedAt])
+  @@map("rj_webstudio_core_f01_state_f01")
+}
+
+model R05CoreF02State {
+  id             String    @id
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, updatedAt])
+  @@index([tenantId, deletedAt])
+  @@map("rj_webstudio_core_f02_state_f02")
+}
+
+model R05CoreF03State {
+  id             String    @id
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, updatedAt])
+  @@index([tenantId, deletedAt])
+  @@map("rj_webstudio_core_f03_state_f03")
+}
+
+model R05CoreF04State {
+  id             String    @id
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, updatedAt])
+  @@index([tenantId, deletedAt])
+  @@map("rj_webstudio_core_f04_state_f04")
+}
+
+model R05CoreF05State {
+  id             String    @id
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, updatedAt])
+  @@index([tenantId, deletedAt])
+  @@map("rj_webstudio_core_f05_state_f05")
+}
+
+model R05Batch1AuditLedger {
+  sequence      Int      @default(autoincrement())
+  id            String   @id
+  tenantId      String   @map("tenant_id")
+  featureId     String   @map("feature_id")
+  actorId       String   @map("actor_id")
+  action        String
+  costUnits     Int      @default(1) @map("cost_units")
+  auditChecksum String   @map("audit_checksum")
+  prevChecksum  String   @map("prev_checksum")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([tenantId, featureId, createdAt])
+  @@index([tenantId, sequence])
+  @@map("rj_webstudio_batch1_audit_ledger")
+}
+
+// ============================================================================
+// R05 Batch 2 (R05-F06..R05-F10) Production State & Immutable Audit Ledger
+// ============================================================================
+
+model R05CoreF06State {
+  id             String    @id
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, updatedAt])
+  @@index([tenantId, deletedAt])
+  @@map("rj_webstudio_core_f06_state_f06")
+}
+
+model R05CoreF07State {
+  id             String    @id
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, updatedAt])
+  @@index([tenantId, deletedAt])
+  @@map("rj_webstudio_core_f07_state_f07")
+}
+
+model R05CoreF08State {
+  id             String    @id
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, updatedAt])
+  @@index([tenantId, deletedAt])
+  @@map("rj_webstudio_core_f08_state_f08")
+}
+
+model R05ReliabilityIncidentsF09 {
+  id             String    @id
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, updatedAt])
+  @@index([tenantId, deletedAt])
+  @@map("rj_webstudio_reliability_incidents_f09")
+}
+
+model R05AiRoutingTracesF10 {
+  id             String    @id
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, updatedAt])
+  @@index([tenantId, deletedAt])
+  @@map("rj_webstudio_ai_routing_traces_f10")
+}
+
+model R05Batch2AuditLedger {
+  sequence      Int      @default(autoincrement())
+  id            String   @id
+  tenantId      String   @map("tenant_id")
+  featureId     String   @map("feature_id")
+  actorId       String   @map("actor_id")
+  action        String
+  costUnits     Int      @default(1) @map("cost_units")
+  auditChecksum String   @map("audit_checksum")
+  prevChecksum  String   @map("prev_checksum")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([tenantId, featureId, createdAt])
+  @@index([tenantId, sequence])
+  @@map("rj_webstudio_batch2_audit_ledger")
+}
+
+// ============================================================================
+// R05 Batch 3 (R05-F11..R05-F15) Production State & Immutable Audit Ledger
+// ============================================================================
+
+model R05TelemetrySloWindowsF11 {
+  id             String    @id
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, updatedAt])
+  @@index([tenantId, deletedAt])
+  @@map("rj_webstudio_telemetry_slo_windows_f11")
+}
+
+model R05McpToolInvocationsF12 {
+  id             String    @id
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, updatedAt])
+  @@index([tenantId, deletedAt])
+  @@map("rj_webstudio_mcp_tool_invocations_f12")
+}
+
+model R05CloudEventsOutboxF13 {
+  id             String    @id
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, updatedAt])
+  @@index([tenantId, deletedAt])
+  @@map("rj_webstudio_cloudevents_outbox_f13")
+}
+
+model R05SearchSyncCheckpointsF14 {
+  id             String    @id
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, updatedAt])
+  @@index([tenantId, deletedAt])
+  @@map("rj_webstudio_search_sync_checkpoints_f14")
+}
+
+model R05CiQualitySnapshotsF15 {
+  id             String    @id
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, updatedAt])
+  @@index([tenantId, deletedAt])
+  @@map("rj_webstudio_ci_quality_snapshots_f15")
+}
+
+model R05Batch3AuditLedger {
+  sequence      Int      @default(autoincrement())
+  id            String   @id
+  tenantId      String   @map("tenant_id")
+  featureId     String   @map("feature_id")
+  actorId       String   @map("actor_id")
+  action        String
+  costUnits     Int      @default(1) @map("cost_units")
+  auditChecksum String   @map("audit_checksum")
+  prevChecksum  String   @map("prev_checksum")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([tenantId, featureId, createdAt])
+  @@index([tenantId, sequence])
+  @@map("rj_webstudio_batch3_audit_ledger")
+}
+
+// ============================================================================
+// R05 Batch 4 (R05-F16..R05-F20) Production State & Immutable Audit Ledger
+// ============================================================================
+
+model R05ApiKeyGrantsF16 {
+  id             String    @id
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, updatedAt])
+  @@index([tenantId, deletedAt])
+  @@map("rj_webstudio_api_key_grants_f16")
+}
+
+model R05StoragePartitionCatalogF17 {
+  id             String    @id
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, updatedAt])
+  @@index([tenantId, deletedAt])
+  @@map("rj_webstudio_storage_partition_catalog_f17")
+}
+
+model R05SecurityAuditLedgerF18 {
+  id             String    @id
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, updatedAt])
+  @@index([tenantId, deletedAt])
+  @@map("rj_webstudio_security_audit_ledger_f18")
+}
+
+model R05OnboardingProgressF19 {
+  id             String    @id
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, updatedAt])
+  @@index([tenantId, deletedAt])
+  @@map("rj_webstudio_onboarding_progress_f19")
+}
+
+model R05BillingEntitlementsF20 {
+  id             String    @id
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, updatedAt])
+  @@index([tenantId, deletedAt])
+  @@map("rj_webstudio_billing_entitlements_f20")
+}
+
+model R05Batch4AuditLedger {
+  sequence      Int      @default(autoincrement())
+  id            String   @id
+  tenantId      String   @map("tenant_id")
+  featureId     String   @map("feature_id")
+  actorId       String   @map("actor_id")
+  action        String
+  costUnits     Int      @default(1) @map("cost_units")
+  auditChecksum String   @map("audit_checksum")
+  prevChecksum  String   @map("prev_checksum")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([tenantId, featureId, createdAt])
+  @@index([tenantId, sequence])
+  @@map("rj_webstudio_batch4_audit_ledger")
+}
+
+model R05PerfBenchmarkRunsF21 {
+  id             String    @id @default(uuid())
+  tenantId       String
+  idempotencyKey String
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json
+  extraMetaJson  Json?
+  auditChecksum  String
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("rj_webstudio_perf_benchmark_runs_f21")
+}
+
+model R05CollabCrdtSnapshotsF22 {
+  id             String    @id @default(uuid())
+  tenantId       String
+  idempotencyKey String
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json
+  extraMetaJson  Json?
+  auditChecksum  String
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("rj_webstudio_collab_crdt_snapshots_f22")
+}
+
+model R05ReportSchedulesF23 {
+  id             String    @id @default(uuid())
+  tenantId       String
+  idempotencyKey String
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json
+  extraMetaJson  Json?
+  auditChecksum  String
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("rj_webstudio_report_schedules_f23")
+}
+
+model R05DocumentExportJobsF24 {
+  id             String    @id @default(uuid())
+  tenantId       String
+  idempotencyKey String
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json
+  extraMetaJson  Json?
+  auditChecksum  String
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("rj_webstudio_document_export_jobs_f24")
+}
+
+model R05ExperimentAssignmentsF25 {
+  id             String    @id @default(uuid())
+  tenantId       String
+  idempotencyKey String
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json
+  extraMetaJson  Json?
+  auditChecksum  String
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("rj_webstudio_experiment_assignments_f25")
+}
+
+model R05Batch5AuditLedger {
+  sequence      Int      @default(autoincrement())
+  id            String   @id @default(uuid())
+  tenantId      String
+  featureId     String
+  actorId       String
+  action        String
+  costUnits     Int      @default(1)
+  auditChecksum String
+  prevChecksum  String
+  createdAt     DateTime @default(now())
+
+  @@index([tenantId, featureId, createdAt])
+  @@index([tenantId, sequence])
+  @@map("rj_webstudio_batch5_audit_ledger")
+}
+
+model R05CommsDeliveryLogF26 {
+  id             String    @id @default(uuid())
+  tenantId       String
+  idempotencyKey String
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json
+  extraMetaJson  Json?
+  auditChecksum  String
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("rj_webstudio_comms_delivery_log_f26")
+}
+
+model R05EnterpriseScimSyncF27 {
+  id             String    @id @default(uuid())
+  tenantId       String
+  idempotencyKey String
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json
+  extraMetaJson  Json?
+  auditChecksum  String
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("rj_webstudio_enterprise_scim_sync_f27")
+}
+
+model R05GraphSyncEntitiesF28 {
+  id             String    @id @default(uuid())
+  tenantId       String
+  idempotencyKey String
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json
+  extraMetaJson  Json?
+  auditChecksum  String
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("rj_webstudio_graph_sync_entities_f28")
+}
+
+model R05AudioMediaSessionsF29 {
+  id             String    @id @default(uuid())
+  tenantId       String
+  idempotencyKey String
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json
+  extraMetaJson  Json?
+  auditChecksum  String
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("rj_webstudio_audio_media_sessions_f29")
+}
+
+model R05OcrExtractionJobsF30 {
+  id             String    @id @default(uuid())
+  tenantId       String
+  idempotencyKey String
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json
+  extraMetaJson  Json?
+  auditChecksum  String
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("rj_webstudio_ocr_extraction_jobs_f30")
+}
+
+model R05Batch6AuditLedger {
+  sequence      Int      @default(autoincrement())
+  id            String   @id @default(uuid())
+  tenantId      String
+  featureId     String
+  actorId       String
+  action        String
+  costUnits     Int      @default(1)
+  auditChecksum String
+  prevChecksum  String
+  createdAt     DateTime @default(now())
+
+  @@index([tenantId, featureId, createdAt])
+  @@index([tenantId, sequence])
+  @@map("rj_webstudio_batch6_audit_ledger")
+}
+
+model R05DeploymentReleaseMetaF31 {
+  id             String    @id @default(uuid())
+  tenantId       String
+  idempotencyKey String
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json
+  extraMetaJson  Json?
+  auditChecksum  String
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("rj_webstudio_deployment_release_meta_f31")
+}
+
+model R05InstalledExtensionsF32 {
+  id             String    @id @default(uuid())
+  tenantId       String
+  idempotencyKey String
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json
+  extraMetaJson  Json?
+  auditChecksum  String
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("rj_webstudio_installed_extensions_f32")
+}
+
+model R05I18nOverrideBundlesF33 {
+  id             String    @id @default(uuid())
+  tenantId       String
+  idempotencyKey String
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json
+  extraMetaJson  Json?
+  auditChecksum  String
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("rj_webstudio_i18n_override_bundles_f33")
+}
+
+model R05MobileSyncCursorsF34 {
+  id             String    @id @default(uuid())
+  tenantId       String
+  idempotencyKey String
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json
+  extraMetaJson  Json?
+  auditChecksum  String
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("rj_webstudio_mobile_sync_cursors_f34")
+}
+
+model R05AutonomousAgentRunsF35 {
+  id             String    @id @default(uuid())
+  tenantId       String
+  idempotencyKey String
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json
+  extraMetaJson  Json?
+  auditChecksum  String
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("rj_webstudio_autonomous_agent_runs_f35")
+}
+
+model R05Batch7AuditLedger {
+  sequence      Int      @default(autoincrement())
+  id            String   @id @default(uuid())
+  tenantId      String
+  featureId     String
+  actorId       String
+  action        String
+  costUnits     Int      @default(1)
+  auditChecksum String
+  prevChecksum  String
+  createdAt     DateTime @default(now())
+
+  @@index([tenantId, featureId, createdAt])
+  @@index([tenantId, sequence])
+  @@map("rj_webstudio_batch7_audit_ledger")
+}
+
+model R05RegionalShardDirectoryF36 {
+  id             String    @id @default(uuid())
+  tenantId       String
+  idempotencyKey String
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json
+  extraMetaJson  Json?
+  auditChecksum  String
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("rj_webstudio_regional_shard_directory_f36")
+}
+
+model R05EcosystemFederationLinksF37 {
+  id             String    @id @default(uuid())
+  tenantId       String
+  idempotencyKey String
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json
+  extraMetaJson  Json?
+  auditChecksum  String
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("rj_webstudio_ecosystem_federation_links_f37")
+}
+
+model R05WebWorkspaceSessionsF38 {
+  id             String    @id @default(uuid())
+  tenantId       String
+  idempotencyKey String
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json
+  extraMetaJson  Json?
+  auditChecksum  String
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("rj_webstudio_web_workspace_sessions_f38")
+}
+
+model R05DesktopSyncStateF39 {
+  id             String    @id @default(uuid())
+  tenantId       String
+  idempotencyKey String
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json
+  extraMetaJson  Json?
+  auditChecksum  String
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("rj_webstudio_desktop_sync_state_f39")
+}
+
+model R05PlatformIntegrationBindingsF40 {
+  id             String    @id @default(uuid())
+  tenantId       String
+  idempotencyKey String
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json
+  extraMetaJson  Json?
+  auditChecksum  String
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("rj_webstudio_platform_integration_bindings_f40")
+}
+
+model R05Batch8AuditLedger {
+  sequence      Int      @default(autoincrement())
+  id            String   @id @default(uuid())
+  tenantId      String
+  featureId     String
+  actorId       String
+  action        String
+  costUnits     Int      @default(1)
+  auditChecksum String
+  prevChecksum  String
+  createdAt     DateTime @default(now())
+
+  @@index([tenantId, featureId, createdAt])
+  @@index([tenantId, sequence])
+  @@map("rj_webstudio_batch8_audit_ledger")
+}
+
+model R05ContainerQueriesF41 {
+  id             String    @id @default(uuid())
+  tenantId       String
+  idempotencyKey String
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json
+  extraMetaJson  Json?
+  auditChecksum  String
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("rj_webstudio_container_queries_f41")
+}
+
+model R05AnchorPopoversF42 {
+  id             String    @id @default(uuid())
+  tenantId       String
+  idempotencyKey String
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json
+  extraMetaJson  Json?
+  auditChecksum  String
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("rj_webstudio_anchor_popovers_f42")
+}
+
+model R05ScrollAnimationsF43 {
+  id             String    @id @default(uuid())
+  tenantId       String
+  idempotencyKey String
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json
+  extraMetaJson  Json?
+  auditChecksum  String
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("rj_webstudio_scroll_animations_f43")
+}
+
+model R05DtcgThemesF44 {
+  id             String    @id @default(uuid())
+  tenantId       String
+  idempotencyKey String
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json
+  extraMetaJson  Json?
+  auditChecksum  String
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("rj_webstudio_dtcg_themes_f44")
+}
+
+model R05FigmaTailwindSyncF45 {
+  id             String    @id @default(uuid())
+  tenantId       String
+  idempotencyKey String
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json
+  extraMetaJson  Json?
+  auditChecksum  String
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("rj_webstudio_figma_tailwind_sync_f45")
+}
+
+model R05Batch9AuditLedger {
+  sequence      Int      @default(autoincrement())
+  id            String   @id @default(uuid())
+  tenantId      String
+  featureId     String
+  actorId       String
+  action        String
+  costUnits     Int      @default(1)
+  auditChecksum String
+  prevChecksum  String
+  createdAt     DateTime @default(now())
+
+  @@index([tenantId, featureId, createdAt])
+  @@index([tenantId, sequence])
+  @@map("rj_webstudio_batch9_audit_ledger")
+}
+
+model R05EdgeEsiFragmentsF46 {
+  id             String    @id @default(uuid())
+  tenantId       String
+  idempotencyKey String
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json
+  extraMetaJson  Json?
+  auditChecksum  String
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("rj_webstudio_edge_esi_fragments_f46")
+}
+
+model R05GeoEdgeRoutingF47 {
+  id             String    @id @default(uuid())
+  tenantId       String
+  idempotencyKey String
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json
+  extraMetaJson  Json?
+  auditChecksum  String
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("rj_webstudio_geo_edge_routing_f47")
+}
+
+model R05CwvCarbonGatesF48 {
+  id             String    @id @default(uuid())
+  tenantId       String
+  idempotencyKey String
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json
+  extraMetaJson  Json?
+  auditChecksum  String
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("rj_webstudio_cwv_carbon_gates_f48")
+}
+
+model R05LocaleMatrixF49 {
+  id             String    @id @default(uuid())
+  tenantId       String
+  idempotencyKey String
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json
+  extraMetaJson  Json?
+  auditChecksum  String
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("rj_webstudio_locale_matrix_f49")
+}
+
+model R05LogicalRtlCssF50 {
+  id             String    @id @default(uuid())
+  tenantId       String
+  idempotencyKey String
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json
+  extraMetaJson  Json?
+  auditChecksum  String
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("rj_webstudio_logical_rtl_css_f50")
+}
+
+model R05Batch10AuditLedger {
+  sequence      Int      @default(autoincrement())
+  id            String   @id @default(uuid())
+  tenantId      String
+  featureId     String
+  actorId       String
+  action        String
+  costUnits     Int      @default(1)
+  auditChecksum String
+  prevChecksum  String
+  createdAt     DateTime @default(now())
+
+  @@index([tenantId, featureId, createdAt])
+  @@index([tenantId, sequence])
+  @@map("rj_webstudio_batch10_audit_ledger")
+}
+
+model R05CrdtBranchesF51 {
+  id             String    @id @default(uuid())
+  tenantId       String
+  idempotencyKey String
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json
+  extraMetaJson  Json?
+  auditChecksum  String
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("rj_webstudio_crdt_branches_f51")
+}
+
+model R05RebacGovernanceF52 {
+  id             String    @id @default(uuid())
+  tenantId       String
+  idempotencyKey String
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json
+  extraMetaJson  Json?
+  auditChecksum  String
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("rj_webstudio_rebac_governance_f52")
+}
+
+model R05CodeIslandSlotsF53 {
+  id             String    @id @default(uuid())
+  tenantId       String
+  idempotencyKey String
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json
+  extraMetaJson  Json?
+  auditChecksum  String
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("rj_webstudio_code_island_slots_f53")
+}
+
+model R05EdgeExperimentsF54 {
+  id             String    @id @default(uuid())
+  tenantId       String
+  idempotencyKey String
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json
+  extraMetaJson  Json?
+  auditChecksum  String
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("rj_webstudio_edge_experiments_f54")
+}
+
+model R05ArtDirectedMediaF55 {
+  id             String    @id @default(uuid())
+  tenantId       String
+  idempotencyKey String
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json
+  extraMetaJson  Json?
+  auditChecksum  String
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("rj_webstudio_art_directed_media_f55")
+}
+
+model R05Batch11AuditLedger {
+  sequence      Int      @default(autoincrement())
+  id            String   @id @default(uuid())
+  tenantId      String
+  featureId     String
+  actorId       String
+  action        String
+  costUnits     Int      @default(1)
+  auditChecksum String
+  prevChecksum  String
+  createdAt     DateTime @default(now())
+
+  @@index([tenantId, featureId, createdAt])
+  @@index([tenantId, sequence])
+  @@map("rj_webstudio_batch11_audit_ledger")
+}
+
+model R05SchedulingBlocksF56 {
+  id             String    @id @default(uuid())
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("r05_scheduling_blocks_f56")
+}
+
+model R05NativeFormsF57 {
+  id             String    @id @default(uuid())
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("r05_native_forms_f57")
+}
+
+model R05JsonLdGraphsF58 {
+  id             String    @id @default(uuid())
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("r05_json_ld_graphs_f58")
+}
+
+model R05GeoMarkdownTwinsF59 {
+  id             String    @id @default(uuid())
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("r05_geo_markdown_twins_f59")
+}
+
+model R05WcagAuditorF60 {
+  id             String    @id @default(uuid())
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("r05_wcag_auditor_f60")
+}
+
+model R05Batch12AuditLedger {
+  sequence      Int      @default(autoincrement())
+  id         String   @id @default(uuid())
+  tenantId   String   @map("tenant_id")
+  featureId  String   @map("feature_id")
+  actorId    String   @map("actor_id")
+  action     String
+  entityId   String   @map("entity_id")
+  prevHash   String   @map("prev_hash")
+  entryHash  String   @map("entry_hash")
+  detailJson Json     @map("detail_json")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([tenantId, featureId, createdAt])
+  @@index([tenantId, sequence])
+  @@map("r05_batch12_audit_ledger")
+}
+
+model R05SubgridMasonryF61 {
+  id             String    @id @default(uuid())
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("r05_subgrid_masonry_f61")
+}
+
+model R05FederatedCmsF62 {
+  id             String    @id @default(uuid())
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("r05_federated_cms_f62")
+}
+
+model R05PseoMatrixF63 {
+  id             String    @id @default(uuid())
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("r05_pseo_matrix_f63")
+}
+
+model R05HeadlessCommerceF64 {
+  id             String    @id @default(uuid())
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("r05_headless_commerce_f64")
+}
+
+model R05CampaignMicrositeF65 {
+  id             String    @id @default(uuid())
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("r05_campaign_microsite_f65")
+}
+
+model R05Batch13AuditLedger {
+  sequence      Int      @default(autoincrement())
+  id         String   @id @default(uuid())
+  tenantId   String   @map("tenant_id")
+  featureId  String   @map("feature_id")
+  actorId    String   @map("actor_id")
+  action     String
+  entityId   String   @map("entity_id")
+  prevHash   String   @map("prev_hash")
+  entryHash  String   @map("entry_hash")
+  detailJson Json     @map("detail_json")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([tenantId, featureId, createdAt])
+  @@index([tenantId, sequence])
+  @@map("r05_batch13_audit_ledger")
+}
+
+model R05PrintPdfF66 {
+  id             String    @id @default(uuid())
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("r05_print_pdf_f66")
+}
+
+model R05HeatmapOverlayF67 {
+  id             String    @id @default(uuid())
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("r05_heatmap_overlay_f67")
+}
+
+model R05SovereignExportF68 {
+  id             String    @id @default(uuid())
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("r05_sovereign_export_f68")
+}
+
+model R05WebglRiveCanvasF69 {
+  id             String    @id @default(uuid())
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("r05_webgl_rive_canvas_f69")
+}
+
+model R05DesignSystemSyncF70 {
+  id             String    @id @default(uuid())
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("r05_design_system_sync_f70")
+}
+
+model R05Batch14AuditLedger {
+  sequence      Int      @default(autoincrement())
+  id         String   @id @default(uuid())
+  tenantId   String   @map("tenant_id")
+  featureId  String   @map("feature_id")
+  actorId    String   @map("actor_id")
+  action     String
+  entityId   String   @map("entity_id")
+  prevHash   String   @map("prev_hash")
+  entryHash  String   @map("entry_hash")
+  detailJson Json     @map("detail_json")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([tenantId, featureId, createdAt])
+  @@index([tenantId, sequence])
+  @@map("r05_batch14_audit_ledger")
+}
+
+model R05RedirectManagerF71 {
+  id             String    @id @default(uuid())
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("r05_redirect_manager_f71")
+}
+
+model R05VisualDiffGateF72 {
+  id             String    @id @default(uuid())
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("r05_visual_diff_gate_f72")
+}
+
+model R05VisualMcpServerF73 {
+  id             String    @id @default(uuid())
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("r05_visual_mcp_server_f73")
+}
+
+model R05WhiteLabelAgencyF74 {
+  id             String    @id @default(uuid())
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("r05_white_label_agency_f74")
+}
+
+model R05EncryptedPreviewF75 {
+  id             String    @id @default(uuid())
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("r05_encrypted_preview_f75")
+}
+
+model R05Batch15AuditLedger {
+  sequence      Int      @default(autoincrement())
+  id         String   @id @default(uuid())
+  tenantId   String   @map("tenant_id")
+  featureId  String   @map("feature_id")
+  actorId    String   @map("actor_id")
+  action     String
+  entityId   String   @map("entity_id")
+  prevHash   String   @map("prev_hash")
+  entryHash  String   @map("entry_hash")
+  detailJson Json     @map("detail_json")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([tenantId, featureId, createdAt])
+  @@index([tenantId, sequence])
+  @@map("r05_batch15_audit_ledger")
+}
+
+model R05LegacyImporterV2F76 {
+  id             String    @id @default(uuid())
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("r05_legacy_importer_v2_f76")
+}
+
+model R05EdgePersonalizationF77 {
+  id             String    @id @default(uuid())
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("r05_edge_personalization_f77")
+}
+
+model R05BrandEvolutionF78 {
+  id             String    @id @default(uuid())
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("r05_brand_evolution_f78")
+}
+
+model R05OpenWeightAiStrategyF79 {
+  id             String    @id @default(uuid())
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("r05_open_weight_ai_strategy_f79")
+}
+
+model R05AutonomousNlExecF80 {
+  id             String    @id @default(uuid())
+  tenantId       String    @map("tenant_id")
+  idempotencyKey String    @map("idempotency_key")
+  status         String
+  version        Int       @default(1)
+  payloadJson    Json      @map("payload_json")
+  extraMetaJson  Json?     @map("extra_meta_json")
+  auditChecksum  String    @map("audit_checksum")
+  degraded       Boolean   @default(false)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, deletedAt, updatedAt])
+  @@map("r05_autonomous_nl_exec_f80")
+}
+
+model R05Batch16AuditLedger {
+  sequence      Int      @default(autoincrement())
+  id         String   @id @default(uuid())
+  tenantId   String   @map("tenant_id")
+  featureId  String   @map("feature_id")
+  actorId    String   @map("actor_id")
+  action     String
+  entityId   String   @map("entity_id")
+  prevHash   String   @map("prev_hash")
+  entryHash  String   @map("entry_hash")
+  detailJson Json     @map("detail_json")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([tenantId, featureId, createdAt])
+  @@index([tenantId, sequence])
+  @@map("r05_batch16_audit_ledger")
+}
+
+// The bucket row is also the transaction lock for a tenant's batch ledger.
+model R05RateLimitBucket {
+  tenantId String   @map("tenant_id")
+  batch    Int
+  tokens   Float
+  refillAt DateTime @map("refill_at") @db.Timestamptz(3)
+  failures Float[]  @default([])
+
+  @@id([tenantId, batch])
+  @@map("r05_rate_limit_bucket")
+}
+
+model R05IdempotencyRecord {
+  tenantId    String   @map("tenant_id")
+  featureId   String   @map("feature_id")
+  key         String
+  requestHash String   @map("request_hash")
+  actorId     String   @map("actor_id")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@id([tenantId, featureId, key])
+  @@map("r05_idempotency_record")
+}
+
+// Project share links are never workspace API credentials.
+model R05ApiKey {
+  id         String    @id @default(uuid())
+  keyHash    String    @unique @map("key_hash")
+  tenantId   String    @map("tenant_id")
+  actorId    String    @map("actor_id")
+  role       String
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt  DateTime? @map("revoked_at") @db.Timestamptz(3)
+
+  @@index([tenantId, actorId])
+  @@map("r05_api_key")
 }
