@@ -1,7 +1,7 @@
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
-import { buildNoStoreJsonResponse } from "~/services/r05-auth-guard.server";
-import { createF02VisualCanvasHandlers } from "~/services/r05-batch1/f02-visual-canvas.server";
-import { getBatch1RuntimeDeps } from "~/services/r05-batch1/runtime-composition.server";
+import { buildNoStoreJsonResponse } from "../services/r05-auth-guard.server";
+import { createF02VisualCanvasHandlers } from "../services/r05-batch1/f02-visual-canvas.server";
+import { getBatch1RuntimeDeps } from "../services/r05-batch1/runtime-composition.server";
 
 export const loader = async ({
   request,

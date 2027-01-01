@@ -497,6 +497,7 @@ model R05CoreF05State {
 }
 
 model R05Batch1AuditLedger {
+  sequence      Int      @default(autoincrement())
   id            String   @id
   tenantId      String   @map("tenant_id")
   featureId     String   @map("feature_id")
@@ -508,6 +509,7 @@ model R05Batch1AuditLedger {
   createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
   @@index([tenantId, featureId, createdAt])
+  @@index([tenantId, sequence])
   @@map("rj_webstudio_batch1_audit_ledger")
 }
 
@@ -616,6 +618,7 @@ model R05AiRoutingTracesF10 {
 }
 
 model R05Batch2AuditLedger {
+  sequence      Int      @default(autoincrement())
   id            String   @id
   tenantId      String   @map("tenant_id")
   featureId     String   @map("feature_id")
@@ -627,6 +630,7 @@ model R05Batch2AuditLedger {
   createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
   @@index([tenantId, featureId, createdAt])
+  @@index([tenantId, sequence])
   @@map("rj_webstudio_batch2_audit_ledger")
 }
 
@@ -735,6 +739,7 @@ model R05CiQualitySnapshotsF15 {
 }
 
 model R05Batch3AuditLedger {
+  sequence      Int      @default(autoincrement())
   id            String   @id
   tenantId      String   @map("tenant_id")
   featureId     String   @map("feature_id")
@@ -746,6 +751,7 @@ model R05Batch3AuditLedger {
   createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
   @@index([tenantId, featureId, createdAt])
+  @@index([tenantId, sequence])
   @@map("rj_webstudio_batch3_audit_ledger")
 }
 
@@ -854,6 +860,7 @@ model R05BillingEntitlementsF20 {
 }
 
 model R05Batch4AuditLedger {
+  sequence      Int      @default(autoincrement())
   id            String   @id
   tenantId      String   @map("tenant_id")
   featureId     String   @map("feature_id")
@@ -865,6 +872,7 @@ model R05Batch4AuditLedger {
   createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
   @@index([tenantId, featureId, createdAt])
+  @@index([tenantId, sequence])
   @@map("rj_webstudio_batch4_audit_ledger")
 }
 
@@ -964,6 +972,7 @@ model R05ExperimentAssignmentsF25 {
 }
 
 model R05Batch5AuditLedger {
+  sequence      Int      @default(autoincrement())
   id            String   @id @default(uuid())
   tenantId      String
   featureId     String
@@ -975,6 +984,7 @@ model R05Batch5AuditLedger {
   createdAt     DateTime @default(now())
 
   @@index([tenantId, featureId, createdAt])
+  @@index([tenantId, sequence])
   @@map("rj_webstudio_batch5_audit_ledger")
 }
 
@@ -1074,6 +1084,7 @@ model R05OcrExtractionJobsF30 {
 }
 
 model R05Batch6AuditLedger {
+  sequence      Int      @default(autoincrement())
   id            String   @id @default(uuid())
   tenantId      String
   featureId     String
@@ -1085,6 +1096,7 @@ model R05Batch6AuditLedger {
   createdAt     DateTime @default(now())
 
   @@index([tenantId, featureId, createdAt])
+  @@index([tenantId, sequence])
   @@map("rj_webstudio_batch6_audit_ledger")
 }
 
@@ -1184,6 +1196,7 @@ model R05AutonomousAgentRunsF35 {
 }
 
 model R05Batch7AuditLedger {
+  sequence      Int      @default(autoincrement())
   id            String   @id @default(uuid())
   tenantId      String
   featureId     String
@@ -1195,6 +1208,7 @@ model R05Batch7AuditLedger {
   createdAt     DateTime @default(now())
 
   @@index([tenantId, featureId, createdAt])
+  @@index([tenantId, sequence])
   @@map("rj_webstudio_batch7_audit_ledger")
 }
 
@@ -1294,6 +1308,7 @@ model R05PlatformIntegrationBindingsF40 {
 }
 
 model R05Batch8AuditLedger {
+  sequence      Int      @default(autoincrement())
   id            String   @id @default(uuid())
   tenantId      String
   featureId     String
@@ -1305,6 +1320,7 @@ model R05Batch8AuditLedger {
   createdAt     DateTime @default(now())
 
   @@index([tenantId, featureId, createdAt])
+  @@index([tenantId, sequence])
   @@map("rj_webstudio_batch8_audit_ledger")
 }
 
@@ -1404,6 +1420,7 @@ model R05FigmaTailwindSyncF45 {
 }
 
 model R05Batch9AuditLedger {
+  sequence      Int      @default(autoincrement())
   id            String   @id @default(uuid())
   tenantId      String
   featureId     String
@@ -1415,6 +1432,7 @@ model R05Batch9AuditLedger {
   createdAt     DateTime @default(now())
 
   @@index([tenantId, featureId, createdAt])
+  @@index([tenantId, sequence])
   @@map("rj_webstudio_batch9_audit_ledger")
 }
 
@@ -1514,6 +1532,7 @@ model R05LogicalRtlCssF50 {
 }
 
 model R05Batch10AuditLedger {
+  sequence      Int      @default(autoincrement())
   id            String   @id @default(uuid())
   tenantId      String
   featureId     String
@@ -1525,6 +1544,7 @@ model R05Batch10AuditLedger {
   createdAt     DateTime @default(now())
 
   @@index([tenantId, featureId, createdAt])
+  @@index([tenantId, sequence])
   @@map("rj_webstudio_batch10_audit_ledger")
 }
 
@@ -1624,6 +1644,7 @@ model R05ArtDirectedMediaF55 {
 }
 
 model R05Batch11AuditLedger {
+  sequence      Int      @default(autoincrement())
   id            String   @id @default(uuid())
   tenantId      String
   featureId     String
@@ -1635,6 +1656,7 @@ model R05Batch11AuditLedger {
   createdAt     DateTime @default(now())
 
   @@index([tenantId, featureId, createdAt])
+  @@index([tenantId, sequence])
   @@map("rj_webstudio_batch11_audit_ledger")
 }
 
@@ -1734,6 +1756,7 @@ model R05WcagAuditorF60 {
 }
 
 model R05Batch12AuditLedger {
+  sequence      Int      @default(autoincrement())
   id         String   @id @default(uuid())
   tenantId   String   @map("tenant_id")
   featureId  String   @map("feature_id")
@@ -1746,6 +1769,7 @@ model R05Batch12AuditLedger {
   createdAt  DateTime @default(now()) @map("created_at")
 
   @@index([tenantId, featureId, createdAt])
+  @@index([tenantId, sequence])
   @@map("r05_batch12_audit_ledger")
 }
 
@@ -1845,6 +1869,7 @@ model R05CampaignMicrositeF65 {
 }
 
 model R05Batch13AuditLedger {
+  sequence      Int      @default(autoincrement())
   id         String   @id @default(uuid())
   tenantId   String   @map("tenant_id")
   featureId  String   @map("feature_id")
@@ -1857,6 +1882,7 @@ model R05Batch13AuditLedger {
   createdAt  DateTime @default(now()) @map("created_at")
 
   @@index([tenantId, featureId, createdAt])
+  @@index([tenantId, sequence])
   @@map("r05_batch13_audit_ledger")
 }
 
@@ -1956,6 +1982,7 @@ model R05DesignSystemSyncF70 {
 }
 
 model R05Batch14AuditLedger {
+  sequence      Int      @default(autoincrement())
   id         String   @id @default(uuid())
   tenantId   String   @map("tenant_id")
   featureId  String   @map("feature_id")
@@ -1968,6 +1995,7 @@ model R05Batch14AuditLedger {
   createdAt  DateTime @default(now()) @map("created_at")
 
   @@index([tenantId, featureId, createdAt])
+  @@index([tenantId, sequence])
   @@map("r05_batch14_audit_ledger")
 }
 
@@ -2067,6 +2095,7 @@ model R05EncryptedPreviewF75 {
 }
 
 model R05Batch15AuditLedger {
+  sequence      Int      @default(autoincrement())
   id         String   @id @default(uuid())
   tenantId   String   @map("tenant_id")
   featureId  String   @map("feature_id")
@@ -2079,6 +2108,7 @@ model R05Batch15AuditLedger {
   createdAt  DateTime @default(now()) @map("created_at")
 
   @@index([tenantId, featureId, createdAt])
+  @@index([tenantId, sequence])
   @@map("r05_batch15_audit_ledger")
 }
 
@@ -2178,6 +2208,7 @@ model R05AutonomousNlExecF80 {
 }
 
 model R05Batch16AuditLedger {
+  sequence      Int      @default(autoincrement())
   id         String   @id @default(uuid())
   tenantId   String   @map("tenant_id")
   featureId  String   @map("feature_id")
@@ -2190,5 +2221,44 @@ model R05Batch16AuditLedger {
   createdAt  DateTime @default(now()) @map("created_at")
 
   @@index([tenantId, featureId, createdAt])
+  @@index([tenantId, sequence])
   @@map("r05_batch16_audit_ledger")
+}
+
+// The bucket row is also the transaction lock for a tenant's batch ledger.
+model R05RateLimitBucket {
+  tenantId String   @map("tenant_id")
+  batch    Int
+  tokens   Float
+  refillAt DateTime @map("refill_at") @db.Timestamptz(3)
+  failures Float[]  @default([])
+
+  @@id([tenantId, batch])
+  @@map("r05_rate_limit_bucket")
+}
+
+model R05IdempotencyRecord {
+  tenantId    String   @map("tenant_id")
+  featureId   String   @map("feature_id")
+  key         String
+  requestHash String   @map("request_hash")
+  actorId     String   @map("actor_id")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@id([tenantId, featureId, key])
+  @@map("r05_idempotency_record")
+}
+
+// Project share links are never workspace API credentials.
+model R05ApiKey {
+  id         String    @id @default(uuid())
+  keyHash    String    @unique @map("key_hash")
+  tenantId   String    @map("tenant_id")
+  actorId    String    @map("actor_id")
+  role       String
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt  DateTime? @map("revoked_at") @db.Timestamptz(3)
+
+  @@index([tenantId, actorId])
+  @@map("r05_api_key")
 }

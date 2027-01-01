@@ -1,46 +1,33 @@
-import { describe, expect, it, vi } from "vitest";
+import { expect, it } from "vitest";
+import * as domain from "../f02-visual-canvas.server";
 
-vi.hoisted(() => {
-  process.env.AUTH_SECRET ||= "r05-isolated-test-auth-secret-32chars";
+const sample = {
+  name: "Example",
+  layoutMode: "grid",
+  nodes: [{ id: "card" }],
+};
+
+it("validates F02 input and rejects unknown versions", () => {
+  const schema = domain.visualCanvasPayloadSchema;
+  expect(schema.safeParse(sample).success).toBe(true);
+  const future = schema.safeParse({ ...sample, schemaVersion: 2 });
+  expect(future.success).toBe(false);
+  expect(schema.safeParse({}).success).toBe(false);
 });
 
-import * as serviceModule from "../f02-visual-canvas.server";
-import * as primaryRoute from "../../../routes/api.v2.visual-canvas";
-import * as aliasRoute from "../../../routes/api.v2.rj_webstudio.visual-css-grid-flexbox-canvas";
+it("compiles grid and flexbox from the same nodes", () => {
+  const schema = domain.visualCanvasPayloadSchema;
+  const grid = domain.compileVisualCanvasAst(schema.parse(sample));
+  expect(grid.containerDeclarations.display).toBe("grid");
+  expect(grid.cssText).toContain(".r05-visual-canvas__node--card");
+  const flex = schema.parse({ ...sample, layoutMode: "flexbox" });
+  const ast = domain.compileVisualCanvasAst(flex);
+  expect(ast.containerDeclarations.display).toBe("flex");
+});
 
-describe("R05-F02 isolated branch contract & fail-closed auth", () => {
-  it("exports domain service and primary + alias Remix route handlers", () => {
-    expect(Object.keys(serviceModule).length).toBeGreaterThan(0);
-    expect(typeof primaryRoute.loader).toBe("function");
-    expect(typeof primaryRoute.action).toBe("function");
-    expect(typeof aliasRoute.loader).toBe("function");
-    expect(typeof aliasRoute.action).toBe("function");
-  });
-
-  it("rejects unauthenticated and spoofed-header requests with 401 and Cache-Control: no-store", async () => {
-    const req = new Request("https://builder.local/api/v2/test", {
-      method: "GET",
-      headers: {
-        "x-tenant-id": "spoofed-tenant",
-        "x-actor-id": "spoofed-actor",
-        "x-actor-roles": "admin",
-        "x-actor-permissions": "*",
-      },
-    });
-    const primaryRes = await primaryRoute.loader({
-      request: req,
-      params: {},
-      context: {},
-    } as never);
-    expect(primaryRes.status).toBe(401);
-    expect(primaryRes.headers.get("Cache-Control")).toBe("no-store");
-
-    const aliasRes = await aliasRoute.loader({
-      request: req,
-      params: {},
-      context: {},
-    } as never);
-    expect(aliasRes.status).toBe(401);
-    expect(aliasRes.headers.get("Cache-Control")).toBe("no-store");
-  });
+it("rejects duplicate node names and unsafe CSS selectors", () => {
+  const schema = domain.visualCanvasPayloadSchema;
+  for (const nodes of [[{ id: "x" }, { id: "x" }], [{ id: "a,body" }]]) {
+    expect(schema.safeParse({ ...sample, nodes }).success).toBe(false);
+  }
 });

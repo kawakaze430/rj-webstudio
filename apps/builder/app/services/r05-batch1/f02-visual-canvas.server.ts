@@ -55,7 +55,12 @@ const canvasJustifySchema = z.enum([
 ]);
 
 export const canvasNodeSchema = z.object({
-  id: z.string().trim().min(1).max(80),
+  id: z
+    .string()
+    .trim()
+    .min(1)
+    .max(80)
+    .regex(/^[a-zA-Z0-9_-]+$/),
   tag: z
     .enum(["div", "section", "article", "header", "footer", "aside", "main"])
     .default("div"),
@@ -83,6 +88,7 @@ export const canvasNodeSchema = z.object({
 });
 
 export const visualCanvasPayloadSchema = z.object({
+  schemaVersion: z.literal(1).optional(),
   name: z.string().trim().min(1).max(160),
   layoutMode: z.enum(["grid", "flexbox"]),
   columns: z.number().int().min(1).max(24).default(12),
@@ -94,7 +100,14 @@ export const visualCanvasPayloadSchema = z.object({
   flexWrap: z.enum(["nowrap", "wrap", "wrap-reverse"]).default("wrap"),
   justifyContent: canvasJustifySchema.default("start"),
   alignItems: canvasAlignSchema.default("stretch"),
-  nodes: z.array(canvasNodeSchema).max(500).default([]),
+  nodes: z
+    .array(canvasNodeSchema)
+    .max(500)
+    .refine((nodes) => {
+      const ids = nodes.map((node) => node.id);
+      return new Set(ids).size === ids.length;
+    })
+    .default([]),
   expectedVersion: z.number().int().min(1).optional(),
   simulatePoolDegraded: z.boolean().optional(),
   stream: z.boolean().optional(),
