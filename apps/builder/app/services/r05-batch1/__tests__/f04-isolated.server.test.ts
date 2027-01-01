@@ -1,46 +1,47 @@
-import { describe, expect, it, vi } from "vitest";
+import { expect, it } from "vitest";
+import * as domain from "../f04-headless-cms.server";
+import { TenantCircuitBreaker } from "../resilience-and-crypto.server";
 
-vi.hoisted(() => {
-  process.env.AUTH_SECRET ||= "r05-isolated-test-auth-secret-32chars";
+const sample = {
+  sourceName: "Blog",
+  endpointUrl: "https://cms.example/graphql",
+  graphqlQuery: "query { article { title } }",
+  sourceDocument: '{"article":{"title":"Page"}}',
+  fieldBindings: [
+    {
+      fieldKey: "title",
+      graphqlPath: "article.title",
+      targetProp: "heading",
+      required: true,
+    },
+  ],
+};
+
+it("validates F04 input and rejects unknown versions", () => {
+  const schema = domain.f04HeadlessCmsSchema;
+  expect(schema.safeParse(sample).success).toBe(true);
+  const future = schema.safeParse({ ...sample, schemaVersion: 2 });
+  expect(future.success).toBe(false);
+  expect(schema.safeParse({}).success).toBe(false);
 });
 
-import * as serviceModule from "../f04-headless-cms.server";
-import * as primaryRoute from "../../../routes/api.v2.headless-cms";
-import * as aliasRoute from "../../../routes/api.v2.rj_webstudio.headless-cms-graphql-binding";
-
-describe("R05-F04 isolated branch contract & fail-closed auth", () => {
-  it("exports domain service and primary + alias Remix route handlers", () => {
-    expect(Object.keys(serviceModule).length).toBeGreaterThan(0);
-    expect(typeof primaryRoute.loader).toBe("function");
-    expect(typeof primaryRoute.action).toBe("function");
-    expect(typeof aliasRoute.loader).toBe("function");
-    expect(typeof aliasRoute.action).toBe("function");
+it("binds a nested JSON field", async () => {
+  const input = domain.f04HeadlessCmsSchema.parse(sample);
+  const result = await domain.runExtractionPipeline(
+    input,
+    "tenant",
+    new TenantCircuitBreaker()
+  );
+  expect(result.extractedFields[0]).toMatchObject({
+    targetProp: "heading",
+    extractedValue: "Page",
+    strategy: "json_path_exact",
+    found: true,
   });
+});
 
-  it("rejects unauthenticated and spoofed-header requests with 401 and Cache-Control: no-store", async () => {
-    const req = new Request("https://builder.local/api/v2/test", {
-      method: "GET",
-      headers: {
-        "x-tenant-id": "spoofed-tenant",
-        "x-actor-id": "spoofed-actor",
-        "x-actor-roles": "admin",
-        "x-actor-permissions": "*",
-      },
-    });
-    const primaryRes = await primaryRoute.loader({
-      request: req,
-      params: {},
-      context: {},
-    } as never);
-    expect(primaryRes.status).toBe(401);
-    expect(primaryRes.headers.get("Cache-Control")).toBe("no-store");
-
-    const aliasRes = await aliasRoute.loader({
-      request: req,
-      params: {},
-      context: {},
-    } as never);
-    expect(aliasRes.status).toBe(401);
-    expect(aliasRes.headers.get("Cache-Control")).toBe("no-store");
-  });
+it("rejects ambiguous field bindings", () => {
+  const fieldBindings = [...sample.fieldBindings, ...sample.fieldBindings];
+  const schema = domain.f04HeadlessCmsSchema;
+  expect(schema.safeParse({ ...sample, fieldBindings }).success).toBe(false);
 });

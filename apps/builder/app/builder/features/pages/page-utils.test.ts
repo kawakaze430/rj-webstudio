@@ -36,6 +36,7 @@ import {
 } from "~/shared/sync/data-stores";
 import { registerContainers } from "~/shared/sync/sync-stores";
 import { $selectedPageId } from "~/shared/nano-states";
+import { $publishedOrigin } from "~/shared/nano-states/misc";
 import { updateCurrentSystem } from "~/shared/system";
 import {
   $resourcesCache,
@@ -64,7 +65,7 @@ test("prefixes draft page display names without changing the stored name", () =>
 });
 
 const initialSystem = {
-  origin: "https://undefined.wstd.work",
+  origin: $publishedOrigin.get(),
   params: {},
   pathname: "/",
   search: {},

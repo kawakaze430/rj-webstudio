@@ -17,8 +17,8 @@ import {
   createSseProgressResponse,
   measureServerMs,
   sha256Canonical,
-  TenantCircuitBreaker,
-  TenantRateLimiter,
+  type TenantCircuitBreaker,
+  type TenantRateLimiter,
   type CloudEventEnvelope,
   type SseProgressEvent,
 } from "./resilience-and-crypto.server";
@@ -49,13 +49,24 @@ export const f04FieldBindingSchema = z.object({
   patternHint: z.string().trim().max(240).optional(),
 });
 
+const bindingList = z
+  .array(f04FieldBindingSchema)
+  .min(1)
+  .max(200)
+  .refine((fields) => {
+    const keys = new Set(fields.map((field) => field.fieldKey));
+    const targets = new Set(fields.map((field) => field.targetProp));
+    return keys.size === fields.length && targets.size === fields.length;
+  });
+
 export const f04HeadlessCmsSchema = z.object({
+  schemaVersion: z.literal(1).optional(),
   sourceName: z.string().trim().min(1).max(160),
   endpointUrl: z.string().trim().min(1).max(2048).refine(isHttpUrl, {
     message: "endpointUrl must be a valid http or https URL",
   }),
   graphqlQuery: z.string().trim().min(1).max(32_000),
-  fieldBindings: z.array(f04FieldBindingSchema).min(1).max(200),
+  fieldBindings: bindingList,
   sourceDocument: z.string().min(1).max(200_000),
   expectedVersion: z.number().int().positive().optional(),
   simulatePoolDegraded: z.boolean().optional(),
@@ -63,6 +74,7 @@ export const f04HeadlessCmsSchema = z.object({
 });
 
 export const f04PatchHeadlessCmsSchema = z.object({
+  schemaVersion: z.literal(1).optional(),
   id: z.string().trim().min(1).max(128).optional(),
   expectedVersion: z.number().int().positive(),
   sourceName: z.string().trim().min(1).max(160).optional(),
@@ -76,7 +88,7 @@ export const f04PatchHeadlessCmsSchema = z.object({
     })
     .optional(),
   graphqlQuery: z.string().trim().min(1).max(32_000).optional(),
-  fieldBindings: z.array(f04FieldBindingSchema).min(1).max(200).optional(),
+  fieldBindings: bindingList.optional(),
   sourceDocument: z.string().min(1).max(200_000).optional(),
   simulatePoolDegraded: z.boolean().optional(),
   stream: z.boolean().optional(),
@@ -165,8 +177,8 @@ export interface F04CloudEventData {
 export interface F04HeadlessCmsDeps {
   readonly repo: PrismaR05Batch1Repository;
   readonly authDeps: AuthGuardDependencies;
-  readonly circuitBreaker?: TenantCircuitBreaker;
-  readonly rateLimiter?: TenantRateLimiter;
+  readonly circuitBreaker: TenantCircuitBreaker;
+  readonly rateLimiter: TenantRateLimiter;
   readonly eventPublisher?: (
     event: CloudEventEnvelope<F04CloudEventData>
   ) => Promise<void> | void;
@@ -471,7 +483,7 @@ const analyzeGraphqlQuery = (graphqlQuery: string): F04GraphqlAnalysis => {
   };
 };
 
-const runExtractionPipeline = async (
+export const runExtractionPipeline = async (
   input: F04HeadlessCmsInput,
   tenantId: string,
   circuitBreaker: TenantCircuitBreaker,
@@ -784,8 +796,8 @@ const buildSseEvents = (params: {
 export const createF04HeadlessCmsHandlers = (
   deps: F04HeadlessCmsDeps
 ): F04HeadlessCmsHandlers => {
-  const circuitBreaker = deps.circuitBreaker ?? new TenantCircuitBreaker();
-  const rateLimiter = deps.rateLimiter ?? new TenantRateLimiter();
+  const circuitBreaker = deps.circuitBreaker;
+  const rateLimiter = deps.rateLimiter;
 
   const handleGet = async (request: Request): Promise<Response> => {
     const startMs = performance.now();
