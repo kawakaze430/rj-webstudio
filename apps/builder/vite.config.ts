@@ -1,3 +1,4 @@
+import { r05Endpoints, r05RouteFile } from "./app/r05-endpoints";
 import { resolve } from "node:path";
 import { defineConfig, loadEnv } from "vite";
 import { vitePlugin as remix } from "@remix-run/dev";
@@ -19,6 +20,11 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       remix({
+        // Only the catalogued resource modules are served through the
+        // transactional /api/v2/* dispatcher. Other routes keep precedence.
+        ignoredRouteFiles: r05Endpoints.flatMap(({ endpoint, roadmapAlias }) =>
+          [endpoint, roadmapAlias].map((path) => `**/${r05RouteFile(path)}`)
+        ),
         presets: process.env.VERCEL ? [vercelPreset()] : [],
         future: {
           v3_lazyRouteDiscovery: false,
@@ -117,6 +123,8 @@ export default defineConfig(({ mode }) => {
     },
     build: {
       commonjsOptions: {
+        // Prisma emits CommonJS outside node_modules in this workspace.
+        include: [/node_modules/, /prisma-client[/\\]src[/\\]__generated__/],
         esmExternals: true,
       },
     },

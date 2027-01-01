@@ -20,8 +20,8 @@ import {
   createSseProgressResponse,
   measureServerMs,
   sha256Canonical,
-  TenantCircuitBreaker,
-  TenantRateLimiter,
+  type TenantCircuitBreaker,
+  type TenantRateLimiter,
 } from "./resilience-and-crypto.server";
 import type {
   CloudEventEnvelope,
@@ -35,9 +35,23 @@ const CLOUD_EVENT_SOURCE = "/api/v2/edge-ssr";
 const DEFAULT_LIMIT = 50;
 const MAX_LIMIT = 100;
 
+const isLocalPath = (path: string) => {
+  try {
+    const decoded = decodeURIComponent(path);
+    return (
+      decoded.startsWith("/") &&
+      !decoded.startsWith("//") &&
+      !decoded.includes("\\") &&
+      !decoded.split("/").includes("..")
+    );
+  } catch {
+    return false;
+  }
+};
+
 export const edgeSsrDeltaSchema = z.object({
   opId: z.string().trim().min(1).max(128).optional(),
-  path: z.string().trim().min(1).max(512),
+  path: z.string().trim().min(1).max(512).refine(isLocalPath),
   op: z.enum(["upsert", "delete", "revalidate"]).default("upsert"),
   nodeId: z.string().trim().min(1).max(64).default("edge-primary"),
   lamport: z.number().int().min(0).optional(),
@@ -49,6 +63,7 @@ export const edgeSsrDeltaSchema = z.object({
 });
 
 export const edgeSsrPublishSchema = z.object({
+  schemaVersion: z.literal(1).optional(),
   siteSlug: z
     .string()
     .trim()
@@ -65,6 +80,7 @@ export const edgeSsrPublishSchema = z.object({
 });
 
 export const edgeSsrPatchSchema = z.object({
+  schemaVersion: z.literal(1).optional(),
   id: z.string().trim().min(1).max(128).optional(),
   siteSlug: z
     .string()
@@ -119,8 +135,8 @@ export interface EdgeSsrSnapshotState {
 export interface F03EdgeSsrDependencies {
   readonly auth: AuthGuardDependencies;
   readonly repository: PrismaR05Batch1Repository;
-  readonly circuitBreaker?: TenantCircuitBreaker;
-  readonly rateLimiter?: TenantRateLimiter;
+  readonly circuitBreaker: TenantCircuitBreaker;
+  readonly rateLimiter: TenantRateLimiter;
   readonly emitCloudEvent?: (
     event: CloudEventEnvelope<unknown>
   ) => void | Promise<void>;
@@ -546,8 +562,8 @@ const buildDegradedStaticFallback = (params: {
 export const createF03EdgeSsrHandlers = (
   deps: F03EdgeSsrDependencies
 ): F03EdgeSsrHandlers => {
-  const circuitBreaker = deps.circuitBreaker ?? new TenantCircuitBreaker();
-  const rateLimiter = deps.rateLimiter ?? new TenantRateLimiter();
+  const circuitBreaker = deps.circuitBreaker;
+  const rateLimiter = deps.rateLimiter;
 
   const authorizeAndLimit = async (
     request: Request,

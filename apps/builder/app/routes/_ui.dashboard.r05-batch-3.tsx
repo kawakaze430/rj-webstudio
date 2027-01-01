@@ -1,7 +1,10 @@
+import { r05Endpoints } from "~/r05-endpoints";
 import {
   R05BatchWorkspace,
   type R05WorkspaceFeatureConfig,
 } from "~/components/r05-batch-workspace";
+
+export { loadR05Dashboard as loader } from "~/services/r05-dashboard.server";
 
 const BATCH_3_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
   {
@@ -9,9 +12,7 @@ const BATCH_3_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "R07 Telemetry, Error & Usage Metering",
     summary:
       "Ingest service telemetry windows covering request counts, errors, and p95 latency metering.",
-    endpoint: "/api/v2/telemetry-otel",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/r07-telemetry-error-usage-metering-hook",
+    ...r05Endpoints[10],
     samplePayload: {
       serviceName: "webstudio-builder",
       windowMinutes: 5,
@@ -25,8 +26,7 @@ const BATCH_3_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Typed MCP Server & Tool-Schema",
     summary:
       "Register and invoke typed MCP tool contracts with schema hashing, approval states, and scopes.",
-    endpoint: "/api/v2/mcp-gateway",
-    roadmapAlias: "/api/v2/rj_webstudio/typed-mcp-server-tool-schema-contract",
+    ...r05Endpoints[11],
     samplePayload: {
       toolName: "design.tokens.export",
       toolVersion: "1.0.0",
@@ -41,9 +41,7 @@ const BATCH_3_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "R03 CloudEvents & Durable Workflow",
     summary:
       "Dispatch CloudEvents into durable workflow pipelines with configurable retry limits.",
-    endpoint: "/api/v2/cloudevents-bridge",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/r03-cloudevents-durable-workflow-bridge",
+    ...r05Endpoints[12],
     samplePayload: {
       workflowId: "wf-publish-site",
       targetEventType: "com.atelier.r05.site.published.v1",
@@ -56,9 +54,7 @@ const BATCH_3_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "R24 Hybrid Lexical-Vector Search",
     summary:
       "Fuse BM25 lexical and cosine vector search hits using reciprocal rank fusion (RRF).",
-    endpoint: "/api/v2/hybrid-search",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/r24-hybrid-lexical-vector-search-adapter",
+    ...r05Endpoints[13],
     samplePayload: {
       indexName: "components",
       queryText: "pricing card grid",
@@ -73,9 +69,7 @@ const BATCH_3_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Automated Contract & Regression CI",
     summary:
       "Record contract, latency, schema-drift, and IDOR regression gate results for CI pipelines.",
-    endpoint: "/api/v2/ci-quality-gate",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/automated-contract-load-regression-ci-suite",
+    ...r05Endpoints[14],
     samplePayload: {
       suiteName: "batch3-contract",
       commitSha: "0fc7863",

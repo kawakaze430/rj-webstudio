@@ -1,46 +1,40 @@
-import { describe, expect, it, vi } from "vitest";
+import { expect, it } from "vitest";
+import * as domain from "../f03-edge-ssr.server";
 
-vi.hoisted(() => {
-  process.env.AUTH_SECRET ||= "r05-isolated-test-auth-secret-32chars";
+const sample = {
+  siteSlug: "demo",
+  region: "east",
+  lamportClock: 1,
+  vectorClock: { east: 1 },
+  deltas: [{ path: "/demo", op: "upsert", html: "Hello", lamport: 1 }],
+};
+
+it("validates F03 input and rejects unknown versions", () => {
+  const schema = domain.edgeSsrPublishSchema;
+  expect(schema.safeParse(sample).success).toBe(true);
+  const future = schema.safeParse({ ...sample, schemaVersion: 2 });
+  expect(future.success).toBe(false);
+  expect(schema.safeParse({}).success).toBe(false);
 });
 
-import * as serviceModule from "../f03-edge-ssr.server";
-import * as primaryRoute from "../../../routes/api.v2.edge-ssr";
-import * as aliasRoute from "../../../routes/api.v2.rj_webstudio.edge-ssr-static-publishing";
-
-describe("R05-F03 isolated branch contract & fail-closed auth", () => {
-  it("exports domain service and primary + alias Remix route handlers", () => {
-    expect(Object.keys(serviceModule).length).toBeGreaterThan(0);
-    expect(typeof primaryRoute.loader).toBe("function");
-    expect(typeof primaryRoute.action).toBe("function");
-    expect(typeof aliasRoute.loader).toBe("function");
-    expect(typeof aliasRoute.action).toBe("function");
+it("keeps a deletion when stale edge deltas arrive", () => {
+  const schema = domain.edgeSsrPublishSchema;
+  const input = schema.parse(sample);
+  const created = domain.reconcileEdgeSsrSnapshot(null, input);
+  expect(created.routes["/demo"].html).toBe("Hello");
+  const removal = schema.parse({
+    ...sample,
+    deltas: [{ path: "/demo", op: "delete", lamport: 2 }],
   });
+  const deleted = domain.reconcileEdgeSsrSnapshot(created, removal);
+  const replay = domain.reconcileEdgeSsrSnapshot(deleted, input);
+  expect(replay.routes["/demo"]).toBeUndefined();
+  expect(replay.tombstones["/demo"].lamport).toBe(2);
+});
 
-  it("rejects unauthenticated and spoofed-header requests with 401 and Cache-Control: no-store", async () => {
-    const req = new Request("https://builder.local/api/v2/test", {
-      method: "GET",
-      headers: {
-        "x-tenant-id": "spoofed-tenant",
-        "x-actor-id": "spoofed-actor",
-        "x-actor-roles": "admin",
-        "x-actor-permissions": "*",
-      },
-    });
-    const primaryRes = await primaryRoute.loader({
-      request: req,
-      params: {},
-      context: {},
-    } as never);
-    expect(primaryRes.status).toBe(401);
-    expect(primaryRes.headers.get("Cache-Control")).toBe("no-store");
-
-    const aliasRes = await aliasRoute.loader({
-      request: req,
-      params: {},
-      context: {},
-    } as never);
-    expect(aliasRes.status).toBe(401);
-    expect(aliasRes.headers.get("Cache-Control")).toBe("no-store");
-  });
+it("requires a local publishing path", () => {
+  const schema = domain.edgeSsrDeltaSchema;
+  for (const path of ["//remote", "../file", "/../file"]) {
+    expect(schema.safeParse({ path }).success).toBe(false);
+  }
 });

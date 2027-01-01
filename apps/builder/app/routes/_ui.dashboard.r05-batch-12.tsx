@@ -1,7 +1,10 @@
+import { r05Endpoints } from "~/r05-endpoints";
 import {
   R05BatchWorkspace,
   type R05WorkspaceFeatureConfig,
 } from "~/components/r05-batch-workspace";
+
+export { loadR05Dashboard as loader } from "~/services/r05-dashboard.server";
 
 const BATCH12_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
   {
@@ -9,9 +12,7 @@ const BATCH12_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "R18 Conversion-Optimized Scheduling & Routing Blocks",
     summary:
       "Zero-iframe Shadow-DOM booking blocks inheriting 100% of R05 CSS design tokens with UTM pass-through and deterministic CRM routing.",
-    endpoint: "/api/v2/scheduling-blocks",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/r18-conversion-optimized-scheduling-routing-blocks",
+    ...r05Endpoints[55],
     samplePayload: {
       blockSlug: "enterprise-demo",
       calendarProvider: "calcom-r18",
@@ -38,9 +39,7 @@ const BATCH12_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "R22 Native Forms, Surveys & R26 Lead Capture Blocks",
     summary:
       "Multi-step conditional forms & surveys with DAG cycle protection, live R26 CRM field mapping, and honeypot spam guard.",
-    endpoint: "/api/v2/native-forms",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/r22-native-forms-surveys-r26-lead-capture-blocks",
+    ...r05Endpoints[56],
     samplePayload: {
       formSlug: "onboarding-lead-capture",
       steps: [
@@ -68,9 +67,7 @@ const BATCH12_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Visual Schema.org & JSON-LD Knowledge Graph Editor",
     summary:
       "AST compiler for Product/FAQ/Article/Event JSON-LD graphs with automatic @id entity linking and Schema.org validation.",
-    endpoint: "/api/v2/json-ld-graphs",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/visual-schema-org-json-ld-knowledge-graph-editor",
+    ...r05Endpoints[57],
     samplePayload: {
       pageSlug: "pricing",
       baseUrl: "https://atelier.studio",
@@ -94,9 +91,7 @@ const BATCH12_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "GEO (llms.txt) & Agent-Readable Markdown Twin",
     summary:
       "Compiles /llms.txt, /llms-full.txt, per-route .md twins, and robots.txt AI-crawler directives with PII/secret redaction.",
-    endpoint: "/api/v2/geo-markdown-twins",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/geo-llms-txt-agent-readable-markdown-twin",
+    ...r05Endpoints[58],
     samplePayload: {
       siteName: "Atelier Webstudio Docs",
       siteUrl: "https://docs.atelier.studio",
@@ -126,9 +121,7 @@ const BATCH12_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "WCAG 2.2 AAA Visual Auditor & Auto-Remediator",
     summary:
       "Real WCAG 2.2 relative luminance & APCA-W3 contrast auditor with focus-trap detection and 1-click CSS token auto-remediation.",
-    endpoint: "/api/v2/wcag-auditor",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/wcag-2-2-aaa-visual-auditor-auto-remediator",
+    ...r05Endpoints[59],
     samplePayload: {
       pageSlug: "landing-hero",
       targetLevel: "AAA",
