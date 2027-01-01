@@ -919,7 +919,7 @@ export const createF05ComponentMarketplaceHandlers = (
   const handleDelete = async (request: Request): Promise<Response> => {
     const startMs = performance.now();
     const auth = await authenticateR05Request(request, deps, {
-      requiredRole: "editor",
+      requiredRole: "admin",
     });
     if (!auth.ok) {
       return auth.response;

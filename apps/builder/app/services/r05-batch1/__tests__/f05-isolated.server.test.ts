@@ -24,7 +24,10 @@ it("validates the variant graph", () => {
     order: ["base", "primary"],
   });
   for (const to of ["base", "missing"]) {
-    const dependencyEdges = [{ from: "primary", to }, ...sample.dependencyEdges];
+    const dependencyEdges = [
+      { from: "primary", to },
+      ...sample.dependencyEdges,
+    ];
     const result = schema.parse({ ...sample, dependencyEdges });
     expect(domain.validateVariants(result).acyclic).toBe(false);
   }
