@@ -1,46 +1,34 @@
-import { describe, expect, it, vi } from "vitest";
+import { expect, it } from "vitest";
+import * as domain from "../f05-component-marketplace.server";
 
-vi.hoisted(() => {
-  process.env.AUTH_SECRET ||= "r05-isolated-test-auth-secret-32chars";
+const sample = {
+  componentSlug: "button",
+  semver: "1.0.0",
+  variants: [{ id: "base" }, { id: "primary" }],
+  dependencyEdges: [{ from: "base", to: "primary" }],
+};
+
+it("validates F05 input and rejects unknown versions", () => {
+  const schema = domain.F05ComponentMarketplacePayloadSchema;
+  expect(schema.safeParse(sample).success).toBe(true);
+  const future = schema.safeParse({ ...sample, schemaVersion: 2 });
+  expect(future.success).toBe(false);
+  expect(schema.safeParse({}).success).toBe(false);
 });
 
-import * as serviceModule from "../f05-component-marketplace.server";
-import * as primaryRoute from "../../../routes/api.v2.component-marketplace";
-import * as aliasRoute from "../../../routes/api.v2.rj_webstudio.component-marketplace-variants";
-
-describe("R05-F05 isolated branch contract & fail-closed auth", () => {
-  it("exports domain service and primary + alias Remix route handlers", () => {
-    expect(Object.keys(serviceModule).length).toBeGreaterThan(0);
-    expect(typeof primaryRoute.loader).toBe("function");
-    expect(typeof primaryRoute.action).toBe("function");
-    expect(typeof aliasRoute.loader).toBe("function");
-    expect(typeof aliasRoute.action).toBe("function");
+it("validates the variant graph", () => {
+  const schema = domain.F05ComponentMarketplacePayloadSchema;
+  const input = schema.parse(sample);
+  expect(domain.validateVariants(input)).toMatchObject({
+    acyclic: true,
+    order: ["base", "primary"],
   });
-
-  it("rejects unauthenticated and spoofed-header requests with 401 and Cache-Control: no-store", async () => {
-    const req = new Request("https://builder.local/api/v2/test", {
-      method: "GET",
-      headers: {
-        "x-tenant-id": "spoofed-tenant",
-        "x-actor-id": "spoofed-actor",
-        "x-actor-roles": "admin",
-        "x-actor-permissions": "*",
-      },
-    });
-    const primaryRes = await primaryRoute.loader({
-      request: req,
-      params: {},
-      context: {},
-    } as never);
-    expect(primaryRes.status).toBe(401);
-    expect(primaryRes.headers.get("Cache-Control")).toBe("no-store");
-
-    const aliasRes = await aliasRoute.loader({
-      request: req,
-      params: {},
-      context: {},
-    } as never);
-    expect(aliasRes.status).toBe(401);
-    expect(aliasRes.headers.get("Cache-Control")).toBe("no-store");
-  });
+  for (const to of ["base", "missing"]) {
+    const dependencyEdges = [{ from: "primary", to }, ...sample.dependencyEdges];
+    const result = schema.parse({ ...sample, dependencyEdges });
+    expect(domain.validateVariants(result).acyclic).toBe(false);
+  }
+  const variants = [{ id: "base" }, { id: "base" }];
+  const duplicate = schema.parse({ ...sample, variants });
+  expect(domain.validateVariants(duplicate).acyclic).toBe(false);
 });

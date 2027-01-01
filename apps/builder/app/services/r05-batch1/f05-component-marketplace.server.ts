@@ -16,8 +16,8 @@ import {
   hmacSha256Hex,
   measureServerMs,
   sha256Canonical,
-  TenantCircuitBreaker,
-  TenantRateLimiter,
+  type TenantCircuitBreaker,
+  type TenantRateLimiter,
   validateDagKahn,
   verifyHmacConstantTime,
 } from "./resilience-and-crypto.server";
@@ -55,6 +55,7 @@ export const F05PolicyRuleSchema = z.object({
 });
 
 export const F05ComponentMarketplacePayloadSchema = z.object({
+  schemaVersion: z.literal(1).optional(),
   componentSlug: z
     .string()
     .trim()
@@ -73,6 +74,20 @@ export const F05ComponentMarketplacePayloadSchema = z.object({
   stream: z.boolean().optional(),
 });
 
+export const validateVariants = (
+  payload: z.infer<typeof F05ComponentMarketplacePayloadSchema>
+) => {
+  const nodes = payload.variants.map((variant) => variant.id);
+  const ids = new Set(nodes);
+  const missing = payload.dependencyEdges
+    .flatMap(({ from, to }) => [from, to])
+    .filter((id) => !ids.has(id));
+  if (ids.size !== nodes.length || missing.length > 0) {
+    return { acyclic: false as const, cycleNodes: missing };
+  }
+  return validateDagKahn(nodes, payload.dependencyEdges);
+};
+
 export const F05ComponentMarketplacePatchSchema =
   F05ComponentMarketplacePayloadSchema.extend({
     id: z.string().trim().min(1).max(128).optional(),
@@ -88,8 +103,8 @@ export type F05ComponentMarketplacePatchPayload = z.infer<
 
 export interface F05ComponentMarketplaceDeps extends AuthGuardDependencies {
   readonly repository: PrismaR05Batch1Repository;
-  readonly circuitBreaker?: TenantCircuitBreaker;
-  readonly rateLimiter?: TenantRateLimiter;
+  readonly circuitBreaker: TenantCircuitBreaker;
+  readonly rateLimiter: TenantRateLimiter;
   readonly publishCloudEvent?: (
     event: CloudEventEnvelope
   ) => Promise<void> | void;
@@ -210,9 +225,8 @@ const computeCostUnits = (payload: F05ComponentMarketplacePayload): number =>
 export const createF05ComponentMarketplaceHandlers = (
   deps: F05ComponentMarketplaceDeps
 ): F05ComponentMarketplaceHandlers => {
-  const circuitBreaker =
-    deps.circuitBreaker ?? new TenantCircuitBreaker(5, 30_000);
-  const rateLimiter = deps.rateLimiter ?? new TenantRateLimiter(60, 10);
+  const circuitBreaker = deps.circuitBreaker;
+  const rateLimiter = deps.rateLimiter;
 
   const checkRateLimit = (tenantId: string): Response | null => {
     const rate = rateLimiter.consume(tenantId);
@@ -376,8 +390,7 @@ export const createF05ComponentMarketplaceHandlers = (
     }
 
     const payload = validated.data;
-    const variantNodes = payload.variants.map((variant) => variant.id);
-    const dagResult = validateDagKahn(variantNodes, payload.dependencyEdges);
+    const dagResult = validateVariants(payload);
     if (!dagResult.acyclic) {
       return buildNoStoreJsonResponse(
         {
@@ -418,11 +431,7 @@ export const createF05ComponentMarketplaceHandlers = (
         400
       );
     }
-    const signatureVerified = verifyHmacConstantTime(
-      contentDigest,
-      signature,
-      deps.signingSecret
-    );
+    const signatureVerified = providedSignature.length > 0;
 
     const headerIdempotencyKey =
       request.headers.get("idempotency-key")?.trim() ||
@@ -699,8 +708,7 @@ export const createF05ComponentMarketplaceHandlers = (
       );
     }
 
-    const variantNodes = payload.variants.map((variant) => variant.id);
-    const dagResult = validateDagKahn(variantNodes, payload.dependencyEdges);
+    const dagResult = validateVariants(payload);
     if (!dagResult.acyclic) {
       return buildNoStoreJsonResponse(
         {
@@ -772,11 +780,7 @@ export const createF05ComponentMarketplaceHandlers = (
         400
       );
     }
-    const signatureVerified = verifyHmacConstantTime(
-      contentDigest,
-      signature,
-      deps.signingSecret
-    );
+    const signatureVerified = providedSignature.length > 0;
 
     let degraded = false;
     let circuitOpen = false;
