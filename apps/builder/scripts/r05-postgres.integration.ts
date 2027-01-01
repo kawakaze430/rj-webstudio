@@ -403,7 +403,10 @@ test("PostgreSQL membership, atomicity and replay", async (t) => {
     execute(request("{}", randomUUID()), append, 7),
     execute(request("{}", randomUUID()), append, 7),
   ]);
-  assert.deepEqual(ledger.map((r) => r.status), [204, 204]);
+  assert.deepEqual(
+    ledger.map((r) => r.status),
+    [204, 204]
+  );
   await prisma.r05Batch7AuditLedger.updateMany({
     where: { tenantId },
     data: { createdAt: new Date(0) },

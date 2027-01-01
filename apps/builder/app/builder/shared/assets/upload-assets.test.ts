@@ -815,6 +815,8 @@ describe("upload-assets", () => {
     expect(
       uploadedNames.filter((name) => name === "upload-shared.png")
     ).toHaveLength(1);
+    expect(ticketFilenames).toHaveLength(5);
+    expect(uploadedNames).toHaveLength(5);
     expect(firstResult.get(sharedUrl)).toBe("asset-shared.png");
     expect(secondResult.get(overlappingSharedUrl)).toBe("asset-shared.png");
   });
