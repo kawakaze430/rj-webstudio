@@ -18,7 +18,7 @@ export const action = async ({
   if (method === "POST") {
     return handlers.handlePost(request);
   }
-  if (method === "PATCH") {
+  if (method === "PATCH" || method === "PUT") {
     return handlers.handlePatch(request);
   }
   if (method === "DELETE") {
@@ -28,7 +28,7 @@ export const action = async ({
     {
       error: {
         code: "METHOD_NOT_ALLOWED",
-        message: "Supported methods: GET, POST, PATCH, DELETE.",
+        message: "Supported methods: GET, POST, PATCH, PUT, DELETE.",
       },
     },
     405

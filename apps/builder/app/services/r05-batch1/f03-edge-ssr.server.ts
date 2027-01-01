@@ -549,6 +549,7 @@ const buildDegradedStaticFallback = (params: {
     id: params.recordId,
     tenantId: params.principal.tenantId,
     status: "DEGRADED_STATIC_FALLBACK",
+    persisted: false,
     degraded: true,
     fallbackMode: "static-edge-cache",
     reason: params.reason,
@@ -838,15 +839,19 @@ export const createF03EdgeSsrHandlers = (
         fallbackBody.cloudEvent as CloudEventEnvelope<unknown>
       );
       if (input.stream === true) {
-        return createSseProgressResponse(
+        const response = createSseProgressResponse(
           buildSsePublishEvents({
             recordId: fallbackId,
             snapshot,
             responseBody: fallbackBody,
           })
         );
+        return new Response(response.body, {
+          headers: response.headers,
+          status: 503,
+        });
       }
-      return buildNoStoreJsonResponse(fallbackBody, 200);
+      return buildNoStoreJsonResponse(fallbackBody, 503);
     }
 
     try {
@@ -1005,15 +1010,19 @@ export const createF03EdgeSsrHandlers = (
         fallbackBody.cloudEvent as CloudEventEnvelope<unknown>
       );
       if (input.stream === true) {
-        return createSseProgressResponse(
+        const response = createSseProgressResponse(
           buildSsePublishEvents({
             recordId: fallbackId,
             snapshot,
             responseBody: fallbackBody,
           })
         );
+        return new Response(response.body, {
+          headers: response.headers,
+          status: 503,
+        });
       }
-      return buildNoStoreJsonResponse(fallbackBody, 200);
+      return buildNoStoreJsonResponse(fallbackBody, 503);
     }
   };
 
@@ -1089,15 +1098,19 @@ export const createF03EdgeSsrHandlers = (
         fallbackBody.cloudEvent as CloudEventEnvelope<unknown>
       );
       if (input.stream === true) {
-        return createSseProgressResponse(
+        const response = createSseProgressResponse(
           buildSsePublishEvents({
             recordId,
             snapshot: fallbackSnapshot,
             responseBody: fallbackBody,
           })
         );
+        return new Response(response.body, {
+          headers: response.headers,
+          status: 503,
+        });
       }
-      return buildNoStoreJsonResponse(fallbackBody, 200);
+      return buildNoStoreJsonResponse(fallbackBody, 503);
     }
 
     try {
@@ -1249,13 +1262,13 @@ export const createF03EdgeSsrHandlers = (
       await emitEventSafely(
         fallbackBody.cloudEvent as CloudEventEnvelope<unknown>
       );
-      return buildNoStoreJsonResponse(fallbackBody, 200);
+      return buildNoStoreJsonResponse(fallbackBody, 503);
     }
   };
 
   const handleDelete = async (request: Request): Promise<Response> => {
     const startMs = performance.now();
-    const guard = await authorizeAndLimit(request, "editor");
+    const guard = await authorizeAndLimit(request, "admin");
     if (!guard.ok) {
       return guard.response;
     }
@@ -1380,7 +1393,7 @@ export const createF03EdgeSsrHandlers = (
           rateRemaining,
           serverMs: measureServerMs(startMs),
         },
-        200
+        503
       );
     }
   };
