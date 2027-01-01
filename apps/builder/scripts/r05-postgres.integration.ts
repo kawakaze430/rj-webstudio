@@ -349,8 +349,10 @@ test("PostgreSQL membership, atomicity and replay", async (t) => {
     execute(request('{"a":1,"b":2}'), write),
     execute(request('{"b":2,"a":1}'), write),
   ]);
-  assert.deepEqual(responses.map((r) => r.status).sort(), [200, 201]);
-  assert.equal((await execute(request('{"a":2}'), write)).status, 409);
+  const statuses = responses.map((response) => response.status);
+  assert.deepEqual(statuses.sort(), [200, 201]);
+  const mismatch = await execute(request('{"a":2}'), write);
+  assert.equal(mismatch.status, 409);
   assert.equal(await auditCount(), 1);
 
   const change = (status: string) =>
@@ -450,7 +452,8 @@ test("PostgreSQL membership, atomicity and replay", async (t) => {
     where: { id: tenantId },
     data: { isDeleted: true },
   });
-  assert.equal((await execute(request("{}"), write)).status, 403);
+  const deleted = await execute(request("{}"), write);
+  assert.equal(deleted.status, 403);
   await prisma.workspace.update({
     where: { id: tenantId },
     data: { isDeleted: false },
@@ -460,10 +463,12 @@ test("PostgreSQL membership, atomicity and replay", async (t) => {
     where: keyWhere,
     data: { revokedAt: new Date() },
   });
-  assert.equal((await execute(request("{}"), write)).status, 401);
+  const revoked = await execute(request("{}"), write);
+  assert.equal(revoked.status, 401);
   await prisma.r05ApiKey.update({
     where: keyWhere,
     data: { revokedAt: null, expiresAt: new Date(0) },
   });
-  assert.equal((await execute(request("{}"), write)).status, 401);
+  const expired = await execute(request("{}"), write);
+  assert.equal(expired.status, 401);
 });

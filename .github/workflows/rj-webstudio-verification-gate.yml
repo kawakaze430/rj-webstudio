@@ -134,4 +134,9 @@ jobs:
       - name: Check Builder types
         run: pnpm --filter @webstudio-is/builder typecheck
       - name: Build the Builder and exercise workspace navigation
-        run: pnpm --filter @webstudio-is/builder e2e r05-workspace
+        run: |
+          cp apps/builder/.env.example apps/builder/.env
+          export AUTH_SECRET="$(openssl rand -hex 32)"
+          export R05_SIGNING_SECRET="$(openssl rand -hex 32)"
+          export R05_ENCRYPTION_SECRET="$(openssl rand -hex 32)"
+          pnpm --filter @webstudio-is/builder e2e r05-workspace
