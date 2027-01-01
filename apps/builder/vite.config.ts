@@ -19,6 +19,25 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [
+      {
+        name: "prisma-native-runtime",
+        enforce: "pre",
+        apply: "build",
+        resolveId(source, importer, options) {
+          // Preserve the TypeScript workspace wrapper. Only the generated
+          // Node runtime must stay outside the server bundle.
+          if (
+            options.ssr &&
+            source === "./__generated__" &&
+            importer?.endsWith("/prisma-client/src/prisma.ts")
+          ) {
+            return {
+              id: "@webstudio-is/prisma-client/generated",
+              external: true,
+            };
+          }
+        },
+      },
       remix({
         // Only the catalogued resource modules are served through the
         // transactional /api/v2/* dispatcher. Other routes keep precedence.

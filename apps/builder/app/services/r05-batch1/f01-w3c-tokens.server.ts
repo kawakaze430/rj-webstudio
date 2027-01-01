@@ -24,10 +24,7 @@ const isTokenValue = (value: string) =>
   ALIAS_REF_REGEX.test(value.trim()) || !/[;{}<>]/.test(value);
 
 const TokenEntrySchema = z.object({
-  $value: z.union([
-    z.string().min(1).refine(isTokenValue),
-    z.number(),
-  ]),
+  $value: z.union([z.string().min(1).refine(isTokenValue), z.number()]),
   $type: z.enum([
     "color",
     "dimension",
