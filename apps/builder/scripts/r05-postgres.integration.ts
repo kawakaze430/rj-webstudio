@@ -143,8 +143,9 @@ const checkRepository = async <Key extends string>(
           assert.ok(update.updated, name);
           assert.equal(update.record.version, 2, name);
           assert.equal(update.record.degraded, true, name);
-          const remove = (id: string) =>
-            repository.softDelete(name, id, state.id);
+          const remove = (id: string) => {
+            return repository.softDelete(name, id, state.id);
+          };
           assert.equal(await remove("other"), false, name);
           assert.equal(await remove(tenantId), true, name);
           assert.deepEqual(await repository.listActive(name, tenantId), []);
@@ -158,118 +159,134 @@ const checkRepository = async <Key extends string>(
 };
 
 test("all 80 state models isolate reads and writes", async () => {
-  await checkRepository((db) => new PrismaR05Batch1Repository(db), [
+  const batch1 = [
     "r05CoreF01State",
     "r05CoreF02State",
     "r05CoreF03State",
     "r05CoreF04State",
     "r05CoreF05State",
-  ]);
-  await checkRepository((db) => new PrismaR05Batch2Repository(db), [
+  ] as const;
+  await checkRepository((db) => new PrismaR05Batch1Repository(db), batch1);
+  const batch2 = [
     "r05CoreF06State",
     "r05CoreF07State",
     "r05CoreF08State",
     "r05ReliabilityIncidentsF09",
     "r05AiRoutingTracesF10",
-  ]);
-  await checkRepository((db) => new PrismaR05Batch3Repository(db), [
+  ] as const;
+  await checkRepository((db) => new PrismaR05Batch2Repository(db), batch2);
+  const batch3 = [
     "r05TelemetrySloWindowsF11",
     "r05McpToolInvocationsF12",
     "r05CloudEventsOutboxF13",
     "r05SearchSyncCheckpointsF14",
     "r05CiQualitySnapshotsF15",
-  ]);
-  await checkRepository((db) => new PrismaR05Batch4Repository(db), [
+  ] as const;
+  await checkRepository((db) => new PrismaR05Batch3Repository(db), batch3);
+  const batch4 = [
     "r05ApiKeyGrantsF16",
     "r05StoragePartitionCatalogF17",
     "r05SecurityAuditLedgerF18",
     "r05OnboardingProgressF19",
     "r05BillingEntitlementsF20",
-  ]);
-  await checkRepository((db) => new PrismaR05Batch5Repository(db), [
+  ] as const;
+  await checkRepository((db) => new PrismaR05Batch4Repository(db), batch4);
+  const batch5 = [
     "r05PerfBenchmarkRunsF21",
     "r05CollabCrdtSnapshotsF22",
     "r05ReportSchedulesF23",
     "r05DocumentExportJobsF24",
     "r05ExperimentAssignmentsF25",
-  ]);
-  await checkRepository((db) => new PrismaR05Batch6Repository(db), [
+  ] as const;
+  await checkRepository((db) => new PrismaR05Batch5Repository(db), batch5);
+  const batch6 = [
     "r05CommsDeliveryLogF26",
     "r05EnterpriseScimSyncF27",
     "r05GraphSyncEntitiesF28",
     "r05AudioMediaSessionsF29",
     "r05OcrExtractionJobsF30",
-  ]);
-  await checkRepository((db) => new PrismaR05Batch7Repository(db), [
+  ] as const;
+  await checkRepository((db) => new PrismaR05Batch6Repository(db), batch6);
+  const batch7 = [
     "r05DeploymentReleaseMetaF31",
     "r05InstalledExtensionsF32",
     "r05I18nOverrideBundlesF33",
     "r05MobileSyncCursorsF34",
     "r05AutonomousAgentRunsF35",
-  ]);
-  await checkRepository((db) => new PrismaR05Batch8Repository(db), [
+  ] as const;
+  await checkRepository((db) => new PrismaR05Batch7Repository(db), batch7);
+  const batch8 = [
     "r05RegionalShardDirectoryF36",
     "r05EcosystemFederationLinksF37",
     "r05WebWorkspaceSessionsF38",
     "r05DesktopSyncStateF39",
     "r05PlatformIntegrationBindingsF40",
-  ]);
-  await checkRepository((db) => new PrismaR05Batch9Repository(db), [
+  ] as const;
+  await checkRepository((db) => new PrismaR05Batch8Repository(db), batch8);
+  const batch9 = [
     "r05ContainerQueriesF41",
     "r05AnchorPopoversF42",
     "r05ScrollAnimationsF43",
     "r05DtcgThemesF44",
     "r05FigmaTailwindSyncF45",
-  ]);
-  await checkRepository((db) => new PrismaR05Batch10Repository(db), [
+  ] as const;
+  await checkRepository((db) => new PrismaR05Batch9Repository(db), batch9);
+  const batch10 = [
     "r05EdgeEsiFragmentsF46",
     "r05GeoEdgeRoutingF47",
     "r05CwvCarbonGatesF48",
     "r05LocaleMatrixF49",
     "r05LogicalRtlCssF50",
-  ]);
-  await checkRepository((db) => new PrismaR05Batch11Repository(db), [
+  ] as const;
+  await checkRepository((db) => new PrismaR05Batch10Repository(db), batch10);
+  const batch11 = [
     "r05CrdtBranchesF51",
     "r05RebacGovernanceF52",
     "r05CodeIslandSlotsF53",
     "r05EdgeExperimentsF54",
     "r05ArtDirectedMediaF55",
-  ]);
-  await checkRepository((db) => new PrismaR05Batch12Repository(db), [
+  ] as const;
+  await checkRepository((db) => new PrismaR05Batch11Repository(db), batch11);
+  const batch12 = [
     "r05SchedulingBlocksF56",
     "r05NativeFormsF57",
     "r05JsonLdGraphsF58",
     "r05GeoMarkdownTwinsF59",
     "r05WcagAuditorF60",
-  ]);
-  await checkRepository((db) => new PrismaR05Batch13Repository(db), [
+  ] as const;
+  await checkRepository((db) => new PrismaR05Batch12Repository(db), batch12);
+  const batch13 = [
     "r05SubgridMasonryF61",
     "r05FederatedCmsF62",
     "r05PseoMatrixF63",
     "r05HeadlessCommerceF64",
     "r05CampaignMicrositeF65",
-  ]);
-  await checkRepository((db) => new PrismaR05Batch14Repository(db), [
+  ] as const;
+  await checkRepository((db) => new PrismaR05Batch13Repository(db), batch13);
+  const batch14 = [
     "r05PrintPdfF66",
     "r05HeatmapOverlayF67",
     "r05SovereignExportF68",
     "r05WebglRiveCanvasF69",
     "r05DesignSystemSyncF70",
-  ]);
-  await checkRepository((db) => new PrismaR05Batch15Repository(db), [
+  ] as const;
+  await checkRepository((db) => new PrismaR05Batch14Repository(db), batch14);
+  const batch15 = [
     "r05RedirectManagerF71",
     "r05VisualDiffGateF72",
     "r05VisualMcpServerF73",
     "r05WhiteLabelAgencyF74",
     "r05EncryptedPreviewF75",
-  ]);
-  await checkRepository((db) => new PrismaR05Batch16Repository(db), [
+  ] as const;
+  await checkRepository((db) => new PrismaR05Batch15Repository(db), batch15);
+  const batch16 = [
     "r05LegacyImporterV2F76",
     "r05EdgePersonalizationF77",
     "r05BrandEvolutionF78",
     "r05OpenWeightAiStrategyF79",
     "r05AutonomousNlExecF80",
-  ]);
+  ] as const;
+  await checkRepository((db) => new PrismaR05Batch16Repository(db), batch16);
 });
 
 test("PostgreSQL membership, atomicity and replay", async (t) => {
@@ -384,9 +401,8 @@ test("PostgreSQL membership, atomicity and replay", async (t) => {
     where: { tenantId },
     data: { createdAt: new Date(0) },
   });
-  const entries = await new PrismaR05Batch7Repository(prisma).listLedgerEntries(
-    tenantId
-  );
+  const repository = new PrismaR05Batch7Repository(prisma);
+  const entries = await repository.listLedgerEntries(tenantId);
   assert.equal(entries.length, 2);
   assert.equal(entries[1].prevChecksum, "GENESIS");
   assert.equal(entries[0].prevChecksum, entries[1].auditChecksum);

@@ -123,6 +123,8 @@ export default defineConfig(({ mode }) => {
     },
     build: {
       commonjsOptions: {
+        // Prisma emits CommonJS outside node_modules in this workspace.
+        include: [/node_modules/, /prisma-client[/\\]src[/\\]__generated__/],
         esmExternals: true,
       },
     },

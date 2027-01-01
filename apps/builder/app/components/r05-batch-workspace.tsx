@@ -298,9 +298,7 @@ const FeatureWorkspace = ({
         unknown
       > | null;
       if (response.status === 409) {
-        setErrorMsg(
-          "This record changed. Reload it before editing again."
-        );
+        setErrorMsg("This record changed. Reload it before editing again.");
         return;
       }
       if (!response.ok) {
@@ -597,7 +595,8 @@ const FeatureWorkspace = ({
       <div
         style={{
           display: enabled ? "grid" : "none",
-          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 360px), 1fr))",
+          gridTemplateColumns:
+            "repeat(auto-fit, minmax(min(100%, 360px), 1fr))",
           gap: 20,
           alignItems: "start",
         }}

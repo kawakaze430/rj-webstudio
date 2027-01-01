@@ -262,9 +262,7 @@ const R05ControlHub = () => {
     >
       <header style={{ marginBottom: 20 }}>
         <a href={workspaceUrl("/dashboard", workspaceId)}>Back to projects</a>
-        <h1 style={{ margin: 0, fontSize: 26 }}>
-          R05 workspace
-        </h1>
+        <h1 style={{ margin: 0, fontSize: 26 }}>R05 workspace</h1>
         <p style={{ margin: "6px 0 14px", color: "#475569", fontSize: 14 }}>
           {available.length} of 80 features installed. Explore all 16 batches.
           Uninstalled features stay read-only until their routes are deployed.
@@ -292,7 +290,8 @@ const R05ControlHub = () => {
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 330px), 1fr))",
+          gridTemplateColumns:
+            "repeat(auto-fill, minmax(min(100%, 330px), 1fr))",
           gap: 16,
         }}
       >

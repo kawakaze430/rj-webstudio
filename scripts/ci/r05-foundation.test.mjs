@@ -229,7 +229,9 @@ test("JSON size limits count actual bytes, even without Content-Length", async (
   const tooLarge = await readMutation(mutation(body.replace("x", "é")));
   assert.equal(tooLarge.status, 413);
   const declared = await readMutation(
-    mutation("{}", undefined, { "content-length": String(maxMutationBytes + 1) })
+    mutation("{}", undefined, {
+      "content-length": String(maxMutationBytes + 1),
+    })
   );
   assert.equal(declared.status, 413);
 });

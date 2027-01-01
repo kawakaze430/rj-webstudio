@@ -2,7 +2,7 @@ import { expect } from "@playwright/test";
 import { loginWithSecret } from "../flows/dashboard";
 import { dashboardUrl, test } from "../test";
 
-test("R05 preserves workspace context and filters the catalog", async ({ page }) => {
+test("R05 keeps workspace context and filters features", async ({ page }) => {
   await loginWithSecret({ page, email: "r05-navigation@webstudio.test" });
   await page.goto(`${dashboardUrl}/dashboard`);
   await page.getByRole("link", { name: "R05 workspace" }).click();
