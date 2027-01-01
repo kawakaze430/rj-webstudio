@@ -55,7 +55,7 @@ const execute = async (req: Request, run: () => Promise<Response>) => {
   return prisma.$transaction(async (db) => {
     const auth = authFor(db);
     const result = await authenticateR05Request(req, auth, {
-      requiredRole: "editor",
+      requiredRole: req.method === "DELETE" ? "admin" : "editor",
     });
     if (!result.ok) {
       return result.response;
@@ -120,6 +120,18 @@ test("F02 authenticated API writes once and rejects reuse", async (t) => {
   const wrong = JSON.stringify({ ...sample, schemaVersion: 2 });
   const invalid = await post(request(wrong));
   assert.equal(invalid.status, 400);
+  const where = { tenantId_batch: { tenantId, batch: 1 } };
+  await prisma.r05RateLimitBucket.update({
+    where,
+    data: { failures: Array.from({ length: 5 }, () => Date.now()) },
+  });
+  for (const stream of [false, true]) {
+    const preview = { ...sample, stream };
+    const response = await post(request(JSON.stringify(preview)));
+    assert.equal(response.status, 503);
+    assert.match(await response.text(), /degraded/i);
+  }
+  await prisma.r05RateLimitBucket.update({ where, data: { failures: [] } });
   const created = await post(request(body));
   assert.equal(created.status, 201);
   assert.match(created.headers.get("cache-control") ?? "", /no-store/);
@@ -153,6 +165,36 @@ test("F02 authenticated API writes once and rejects reuse", async (t) => {
   });
   assert.equal(count, 1);
   assert.equal(audit[0].actorId, actorId);
+  const patch = () =>
+    new Request(url, {
+      method: "PUT",
+      headers: { "x-api-key": apiKey, "content-type": "application/json" },
+      body: JSON.stringify({ ...sample, id: rows[0].id, expectedVersion: 1 }),
+    });
+  const changed = await post(patch());
+  assert.equal(changed.status, 200);
+  const stale = await post(patch());
+  assert.equal(stale.status, 409);
+  const updated = await prisma.r05CoreF02State.findFirstOrThrow({
+    where: { tenantId, id: rows[0].id },
+  });
+  assert.equal(updated.version, 2);
+  const remove = () =>
+    new Request(url, { method: "DELETE", headers: { "x-api-key": apiKey } });
+  assert.equal((await post(remove())).status, 403);
+  await prisma.r05ApiKey.updateMany({
+    where: { tenantId },
+    data: { role: "admin" },
+  });
+  assert.equal((await post(remove())).status, 200);
+  const remaining = await prisma.r05CoreF02State.count({
+    where: { tenantId, deletedAt: null },
+  });
+  assert.equal(remaining, 0);
+  const committed = await prisma.r05Batch1AuditLedger.count({
+    where: { tenantId, featureId },
+  });
+  assert.equal(committed, 3);
   const revoked = await prisma.r05ApiKey.updateMany({
     where: { tenantId },
     data: { revokedAt: new Date() },

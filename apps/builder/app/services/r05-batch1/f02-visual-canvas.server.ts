@@ -600,7 +600,7 @@ const respondDegradedFallback = (params: {
   readonly startMs: number;
   readonly recordId?: string;
 }): Response => {
-  const fallbackId = params.recordId ?? `degraded-${randomUUID()}`;
+  const fallbackId = params.recordId ?? `preview-${randomUUID()}`;
   const cloudEvent = buildCanvasCloudEvent({
     request: params.request,
     principal: params.principal,
@@ -617,6 +617,7 @@ const respondDegradedFallback = (params: {
     status: "DEGRADED_FALLBACK",
     degraded: true,
     circuitOpen: params.circuitOpen,
+    persisted: false,
     fallbackMode: "deterministic_local_ast",
     recordId: fallbackId,
     ast: params.ast,
@@ -625,7 +626,7 @@ const respondDegradedFallback = (params: {
   };
 
   if (params.stream) {
-    return createSseProgressResponse(
+    const response = createSseProgressResponse(
       buildStreamEvents({
         recordId: fallbackId,
         ast: params.ast,
@@ -636,9 +637,13 @@ const respondDegradedFallback = (params: {
         result: payload,
       })
     );
+    return new Response(response.body, {
+      headers: response.headers,
+      status: 503,
+    });
   }
 
-  return buildNoStoreJsonResponse(payload, 200);
+  return buildNoStoreJsonResponse(payload, 503);
 };
 
 export const createF02VisualCanvasHandlers = (
@@ -1191,7 +1196,7 @@ export const createF02VisualCanvasHandlers = (
   const handleDelete = async (request: Request): Promise<Response> => {
     const startMs = performance.now();
     const auth = await authenticateR05Request(request, deps.auth, {
-      requiredRole: "editor",
+      requiredRole: "admin",
     });
     if (!auth.ok) {
       return auth.response;
@@ -1302,7 +1307,7 @@ export const createF02VisualCanvasHandlers = (
           id,
           serverMs: measureServerMs(startMs),
         },
-        200
+        503
       );
     }
   };
