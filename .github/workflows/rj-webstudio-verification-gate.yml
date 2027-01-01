@@ -127,6 +127,8 @@ jobs:
           ./apps/builder/node_modules/.bin/vitest run --config apps/builder/app/services/r05-auth-guard.vitest.config.ts --reporter=json --outputFile=/tmp/auth-guard-report.json
           node scripts/ci/verify-pr-evidence.mjs --test-report /tmp/auth-guard-report.json
 
+      - name: Install the Builder Chromium revision
+        run: pnpm --filter @webstudio-is/builder exec playwright install --with-deps chromium
       - name: Run the Builder server suite
         run: pnpm --filter @webstudio-is/builder exec vitest run --project core-server
       - name: Check Builder types

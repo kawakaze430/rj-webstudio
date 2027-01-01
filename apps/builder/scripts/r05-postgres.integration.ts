@@ -338,7 +338,10 @@ test("PostgreSQL membership, atomicity and replay", async (t) => {
     return Response.json({ error: "conflict" }, { status: 409 });
   });
   assert.equal(conflict.status, 409);
-  assert.equal(await prisma.r05CoreF01State.count({ where: { tenantId } }), 0);
+  const countAfterRollback = await prisma.r05CoreF01State.count({
+    where: { tenantId },
+  });
+  assert.equal(countAfterRollback, 0);
   const auditCount = () =>
     prisma.r05Batch1AuditLedger.count({ where: { tenantId } });
   assert.equal(await auditCount(), 0);
@@ -370,13 +373,15 @@ test("PostgreSQL membership, atomicity and replay", async (t) => {
     assert.equal(await repo.findById(model, "other", state.id), null);
     assert.equal(await repo.softDelete(model, "other", state.id), false);
     assert.equal(await repo.softDelete(model, tenantId, state.id), true);
-    assert.equal(await repo.findByIdempotencyKey(model, tenantId, key), null);
+    const removed = await repo.findByIdempotencyKey(model, tenantId, key);
+    assert.equal(removed, null);
     assert.deepEqual(await repo.listActive(model, tenantId), []);
   });
   assert.equal((await change("RESURRECT")).updated, false);
   const replay = await execute(request('{"a":1,"b":2}'), write);
   assert.equal(replay.status, 200);
-  assert.deepEqual(await replay.json(), { featureId, idempotentReplay: true });
+  const replayBody = await replay.json();
+  assert.deepEqual(replayBody, { featureId, idempotentReplay: true });
 
   // Separate transactions must extend the same chain even when PostgreSQL
   // timestamps coincide. Force a tie before querying with the repository.
@@ -420,7 +425,8 @@ test("PostgreSQL membership, atomicity and replay", async (t) => {
     async () => {
       const breaker = getBatch7RuntimeDeps().circuitBreaker;
       assert.equal(breaker.isOpen(tenantId), true);
-      assert.throws(() => getBatch1RuntimeDeps().circuitBreaker, /scope/);
+      const foreignBreaker = () => getBatch1RuntimeDeps().circuitBreaker;
+      assert.throws(foreignBreaker, /scope/);
       return new Response(null, { status: 204 });
     },
     7
