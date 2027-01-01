@@ -1,7 +1,10 @@
+import { r05Endpoints } from "~/r05-endpoints";
 import {
   R05BatchWorkspace,
   type R05WorkspaceFeatureConfig,
 } from "~/components/r05-batch-workspace";
+
+export { loadR05Dashboard as loader } from "~/services/r05-dashboard.server";
 
 const BATCH14_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
   {
@@ -9,9 +12,7 @@ const BATCH14_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "R01 Branded PDF & Print-Stylesheet Compiler",
     summary:
       "Author @media print layouts with @page bleed/margins, exact pagination matching, and signed R01 POST /v1/pdf/render delegation (<3s SLA).",
-    endpoint: "/api/v2/print-pdf",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/r01-branded-pdf-print-stylesheet-compiler",
+    ...r05Endpoints[65],
     samplePayload: {
       documentTitle: "2027 Enterprise Case Study Brochure",
       pageSize: "A4",
@@ -41,9 +42,7 @@ const BATCH14_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "R07 Privacy-First Heatmaps & Funnel Telemetry Overlay",
     summary:
       "In-canvas R07 click-density, scroll-depth, and rage-click overlay with <1KB beacon guard, 100% selector-to-node matching, and zero-PII enforcement.",
-    endpoint: "/api/v2/heatmap-overlay",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/r07-privacy-first-heatmaps-funnel-telemetry-overlay",
+    ...r05Endpoints[66],
     samplePayload: {
       overlayName: "pricing-conversion-q2",
       pageRoute: "/pricing",
@@ -76,9 +75,7 @@ const BATCH14_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Sovereign Air-Gapped & Zero-Runtime Static Exporter",
     summary:
       "Compile zero-dependency HTML/CSS/SVG bundles with 0 external requests, real SHA-384 SRI hashes, and CycloneDX 1.5 SBOM for S3/Nginx/gov intranets.",
-    endpoint: "/api/v2/sovereign-export",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/sovereign-air-gapped-zero-runtime-static-exporter",
+    ...r05Endpoints[67],
     samplePayload: {
       bundleName: "gov-portal-v1",
       targetEnvironment: "gov-intranet",
@@ -104,9 +101,7 @@ const BATCH14_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Visual WebGL / CSS 3D & Rive Interactive Canvas",
     summary:
       "Embed Rive WASM / Three.js / Spline / CSS 3D scenes bound to scroll & hover DOM tokens with IntersectionObserver lazy-hydration, R17 fallback, and 60fps SLA.",
-    endpoint: "/api/v2/webgl-rive-canvas",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/visual-webgl-css-3d-rive-interactive-canvas",
+    ...r05Endpoints[68],
     samplePayload: {
       sceneName: "hero-orb-showcase",
       runtimeEngine: "rive-wasm",
@@ -135,9 +130,7 @@ const BATCH14_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Visual Design-System Documentation & Storybook Sync",
     summary:
       "Auto-publish interactive styleguides and Storybook CSF3 stories from R05 tokens/components with DAG cycle detection and 100% component parity.",
-    endpoint: "/api/v2/design-system-sync",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/visual-design-system-documentation-storybook-sync",
+    ...r05Endpoints[69],
     samplePayload: {
       systemName: "atelier-core-ds",
       storybookVersion: "csf3-8.x",

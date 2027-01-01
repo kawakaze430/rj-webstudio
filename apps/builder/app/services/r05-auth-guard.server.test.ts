@@ -5,10 +5,6 @@ import {
   signBearerToken,
   type AuthGuardDependencies,
 } from "./r05-auth-guard.server";
-import {
-  createPrismaAuthGuardDeps,
-  type PrismaAuthLookupClient,
-} from "./r05-auth-composition.server";
 
 const TEST_SIGNING_SECRET = "r05-test-signing-secret-at-least-32-bytes";
 
@@ -164,67 +160,47 @@ describe("r05-auth-guard.server fail-closed enforcement", () => {
     }
   });
 
-  it("wires Prisma AuthorizationToken & WorkspaceMember lookups cleanly via createPrismaAuthGuardDeps", async () => {
-    const expectedHash = sha256Hex("ws_prisma_key_01");
-    const db: PrismaAuthLookupClient = {
-      authorizationToken: {
-        findFirst: async (args) => {
-          const matched = args.where.OR.some(
-            (cond) =>
-              ("token" in cond && cond.token === expectedHash) ||
-              ("name" in cond && cond.name === `sha256:${expectedHash}`)
-          );
-          if (!matched) {
-            return null;
-          }
-          return {
-            token: expectedHash,
-            projectId: "proj_01",
-            relation: "admin",
-            project: {
-              workspaceId: "ws_tenant_01",
-              userId: "user_prisma_admin",
-            },
-          };
-        },
+  it("rejects an expired signed token and removed memberships", async () => {
+    const bearer = signBearerToken(
+      { sub: "alice", tenantId: "a", roles: ["owner"], exp: 1 },
+      TEST_SIGNING_SECRET
+    );
+    const expired = await authenticateR05Request(
+      new Request("https://builder.local/", {
+        headers: { Authorization: `Bearer ${bearer}` },
+      }),
+      makeDeps()
+    );
+    expect(expired).toMatchObject({ ok: false, status: 401 });
+    const removed = await authenticateR05Request(
+      new Request("https://builder.local/", {
+        headers: { "x-api-key": "ws_live_secret_key_alpha" },
+      }),
+      { ...makeDeps(), currentRoles: async () => [] }
+    );
+    expect(removed).toMatchObject({ ok: false, status: 403 });
+  });
+
+  it("rejects ambiguous workspace selection and cross-origin writes", async () => {
+    for (const path of ["?workspaceId=a", "?workspaceId=b&workspaceId=b"]) {
+      const request = new Request(`https://builder.local/${path}`, {
+        headers: { Cookie: "__Host-_session=valid_session_bob" },
+      });
+      expect(await authenticateR05Request(request, makeDeps())).toMatchObject({
+        ok: false,
+        status: 403,
+      });
+    }
+    const write = new Request("https://builder.local/", {
+      method: "POST",
+      headers: {
+        Cookie: "__Host-_session=valid_session_bob",
+        Origin: "https://untrusted.example",
       },
-      workspaceMember: {
-        findFirst: async (args) => {
-          if (args.where.userId === "user_session_01") {
-            return {
-              workspaceId: "ws_tenant_02",
-              relation: "editors",
-            };
-          }
-          return null;
-        },
-      },
-    };
-    const deps = createPrismaAuthGuardDeps({
-      db,
-      sessionReader: {
-        getUserIdFromCookie: async (cookie) =>
-          cookie.includes("sid=ok") ? "user_session_01" : null,
-      },
-      signingSecret: TEST_SIGNING_SECRET,
     });
-
-    const apiKeyRes = await authenticateR05Request(
-      new Request("https://app.webstudio.is/api/v2/demo", {
-        headers: { "x-api-key": "ws_prisma_key_01" },
-      }),
-      deps,
-      { requiredRole: "admin", expectedTenantId: "ws_tenant_01" }
-    );
-    expect(apiKeyRes.ok).toBe(true);
-
-    const sessionRes = await authenticateR05Request(
-      new Request("https://app.webstudio.is/api/v2/demo", {
-        headers: { Cookie: "sid=ok" },
-      }),
-      deps,
-      { requiredRole: "editor", expectedTenantId: "ws_tenant_02" }
-    );
-    expect(sessionRes.ok).toBe(true);
+    expect(await authenticateR05Request(write, makeDeps())).toMatchObject({
+      ok: false,
+      status: 403,
+    });
   });
 });

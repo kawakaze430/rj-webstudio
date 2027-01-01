@@ -19,8 +19,15 @@ export const F01_FEATURE_ID = "R05-F01";
 export const F01_EVENT_TYPE = "com.atelier.r05.w3c_design_token_system.v1";
 export const F01_ROUTE_SOURCE = "/api/v2/w3c-tokens";
 
+const ALIAS_REF_REGEX = /^\{([a-zA-Z0-9._-]+)\}$/;
+const isTokenValue = (value: string) =>
+  ALIAS_REF_REGEX.test(value.trim()) || !/[;{}<>]/.test(value);
+
 const TokenEntrySchema = z.object({
-  $value: z.union([z.string().min(1), z.number()]),
+  $value: z.union([
+    z.string().min(1).refine(isTokenValue),
+    z.number(),
+  ]),
   $type: z.enum([
     "color",
     "dimension",
@@ -36,6 +43,7 @@ const TokenEntrySchema = z.object({
 });
 
 export const F01TokenPayloadSchema = z.object({
+  schemaVersion: z.literal(1).optional(),
   id: z.string().min(1).max(120).optional(),
   namespace: z
     .string()
@@ -48,15 +56,20 @@ export const F01TokenPayloadSchema = z.object({
     .max(64)
     .regex(/^[a-z0-9-]+$/i)
     .default("tokens"),
-  tokens: z.record(z.string().min(1).max(120), TokenEntrySchema),
+  tokens: z.record(
+    z
+      .string()
+      .min(1)
+      .max(120)
+      .regex(/^[a-zA-Z0-9_.-]+$/),
+    TokenEntrySchema
+  ),
   expectedVersion: z.number().int().positive().optional(),
   simulateUpstreamFailure: z.boolean().optional(),
   streamSse: z.boolean().optional(),
 });
 
 export type F01TokenPayload = z.infer<typeof F01TokenPayloadSchema>;
-
-const ALIAS_REF_REGEX = /^\{([a-zA-Z0-9._-]+)\}$/;
 
 export interface CompiledCssResult {
   readonly css: string;
@@ -81,6 +94,9 @@ export const compileW3cTokensToCssLayer = (
     if (typeof rawVal === "string") {
       const match = ALIAS_REF_REGEX.exec(rawVal.trim());
       if (match && match[1]) {
+        if (!Object.hasOwn(payload.tokens, match[1])) {
+          return { ok: false, cycleNodes: [key, match[1]] };
+        }
         edges.push({ from: match[1], to: key });
       }
     }

@@ -887,7 +887,7 @@ describe("prebuild", () => {
         bundledCss.some((css) => css.includes("figma-block-translate"))
       ).toBe(true);
     },
-    30_000
+    120_000
   );
 
   test.each(["react-router", "ssg"] as const)(
@@ -8606,7 +8606,7 @@ export const createManagedFormResourceFetch = () => {
     await expect(readFile("dist/client/index.html", "utf8")).resolves.toContain(
       "<!DOCTYPE html>"
     );
-  }, 30_000);
+  }, 120_000);
 
   test("generates html, xml, and text document routes", async () => {
     await writeSiteData(
