@@ -190,83 +190,97 @@ export const validateDagKahn = (
   return { acyclic: true, order };
 };
 
-/**
- * Per-tenant sliding-window circuit breaker (5 failures within 30s opens
- * breaker strictly for that tenant, never affecting other tenants).
- */
+// One bucket is locked by the database for this request. Never retain its
+// contents between requests or share a snapshot across tenants.
 export class TenantCircuitBreaker {
-  private readonly failuresByTenant = new Map<string, number[]>();
+  private failures: number[];
+  private tenant?: string;
   private readonly threshold: number;
   private readonly windowMs: number;
 
-  constructor(threshold = 5, windowMs = 30_000) {
+  constructor(threshold = 5, windowMs = 30_000, failures: number[] = []) {
     this.threshold = threshold;
     this.windowMs = windowMs;
+    this.failures = failures;
   }
 
-  private prune(tenantId: string, nowMs: number): number[] {
-    const existing = this.failuresByTenant.get(tenantId) ?? [];
-    const recent = existing.filter((ts) => nowMs - ts <= this.windowMs);
-    this.failuresByTenant.set(tenantId, recent);
-    return recent;
+  snapshot(tenantId: string, nowMs = Date.now()) {
+    this.tenant ??= tenantId;
+    if (tenantId !== this.tenant) {
+      throw new Error("Circuit belongs to a different tenant.");
+    }
+    this.failures = this.failures.filter((t) => nowMs - t < this.windowMs);
+    return [...this.failures];
   }
 
   recordFailure(tenantId: string, nowMs = Date.now()): boolean {
-    const recent = this.prune(tenantId, nowMs);
-    recent.push(nowMs);
-    this.failuresByTenant.set(tenantId, recent);
-    return recent.length >= this.threshold;
+    this.snapshot(tenantId, nowMs);
+    this.failures.push(nowMs);
+    this.failures = this.failures.slice(-this.threshold);
+    return this.failures.length >= this.threshold;
   }
 
   recordSuccess(tenantId: string): void {
-    this.failuresByTenant.delete(tenantId);
+    this.snapshot(tenantId);
+    this.failures = [];
   }
 
   isOpen(tenantId: string, nowMs = Date.now()): boolean {
-    return this.prune(tenantId, nowMs).length >= this.threshold;
+    return this.snapshot(tenantId, nowMs).length >= this.threshold;
   }
 }
 
-/**
- * Per-tenant adaptive token-bucket rate limiter (enforces 429 per tenant).
- */
 export class TenantRateLimiter {
-  private readonly buckets = new Map<
-    string,
-    { tokens: number; lastRefillMs: number }
-  >();
   private readonly capacity: number;
   private readonly refillPerSec: number;
+  private readonly tenant: string;
+  private tokens: number;
+  private lastRefillMs: number;
+  private prepaid = 0;
 
-  constructor(capacity = 60, refillPerSec = 10) {
+  constructor(
+    tenantId: string,
+    tokens: number,
+    refillAt: Date,
+    capacity = 60,
+    refillPerSec = 10
+  ) {
+    this.tenant = tenantId;
     this.capacity = capacity;
     this.refillPerSec = refillPerSec;
+    this.tokens = tokens;
+    this.lastRefillMs = refillAt.getTime();
   }
 
-  consume(
-    tenantId: string,
-    cost = 1,
-    nowMs = Date.now()
-  ): {
-    readonly allowed: boolean;
-    readonly remaining: number;
-  } {
-    const current = this.buckets.get(tenantId) ?? {
-      tokens: this.capacity,
-      lastRefillMs: nowMs,
-    };
-    const elapsedSec = Math.max(0, (nowMs - current.lastRefillMs) / 1000);
-    const refilled = Math.min(
-      this.capacity,
-      current.tokens + elapsedSec * this.refillPerSec
-    );
-    if (refilled < cost) {
-      this.buckets.set(tenantId, { tokens: refilled, lastRefillMs: nowMs });
-      return { allowed: false, remaining: Math.floor(refilled) };
+  // Reserve one unit even for replays and malformed requests. Existing
+  // handlers charge their actual cost against this reservation.
+  reserve(tenantId: string, nowMs = Date.now()) {
+    const result = this.consume(tenantId, 1, nowMs);
+    this.prepaid = result.allowed ? 1 : 0;
+    return result.allowed;
+  }
+
+  consume(tenantId: string, cost = 1, nowMs = Date.now()) {
+    if (tenantId !== this.tenant || !Number.isFinite(cost) || cost <= 0) {
+      throw new Error("Invalid tenant or rate limit cost.");
     }
-    const nextTokens = refilled - cost;
-    this.buckets.set(tenantId, { tokens: nextTokens, lastRefillMs: nowMs });
-    return { allowed: true, remaining: Math.floor(nextTokens) };
+    const elapsed = Math.max(0, nowMs - this.lastRefillMs) / 1000;
+    this.lastRefillMs = Math.max(this.lastRefillMs, nowMs);
+    this.tokens = Math.min(
+      this.capacity,
+      this.tokens + elapsed * this.refillPerSec
+    );
+    const charge = Math.max(0, cost - this.prepaid);
+    this.prepaid = 0;
+    const allowed = this.tokens >= charge;
+    if (allowed) {
+      this.tokens -= charge;
+    }
+    return { allowed, remaining: Math.floor(this.tokens) };
+  }
+
+  snapshot() {
+    return { tokens: this.tokens, refillAt: new Date(this.lastRefillMs) };
   }
 }
 

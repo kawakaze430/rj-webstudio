@@ -1,7 +1,10 @@
+import { r05Endpoints } from "~/r05-endpoints";
 import {
   R05BatchWorkspace,
   type R05WorkspaceFeatureConfig,
 } from "~/components/r05-batch-workspace";
+
+export { loadR05Dashboard as loader } from "~/services/r05-dashboard.server";
 
 const BATCH7_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
   {
@@ -9,9 +12,7 @@ const BATCH7_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Air-Gapped Sovereign Docker/Helm Bundle",
     summary:
       "Package signed container digests and Helm charts for air-gapped sovereign cluster deployments with GitOps traceability.",
-    endpoint: "/api/v2/sovereign-bundle",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/air-gapped-sovereign-docker-helm-bundle",
+    ...r05Endpoints[30],
     samplePayload: {
       releaseTag: "v2026.12.19-sovereign",
       helmChartVersion: "1.4.0",
@@ -33,9 +34,7 @@ const BATCH7_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Sandboxed Plugin & Marketplace Hook Runtime",
     summary:
       "Register capability-scoped marketplace plugins and enforce execution timeouts for publish validation hooks.",
-    endpoint: "/api/v2/plugin-runtime",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/sandboxed-plugin-marketplace-hook-runtime",
+    ...r05Endpoints[31],
     samplePayload: {
       pluginId: "atelier.seo-inspector",
       version: "1.2.0",
@@ -49,8 +48,7 @@ const BATCH7_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Full i18n, RTL & Regional Compliance Pack",
     summary:
       "Manage localized message catalogs with RTL support and attach regional compliance regimes such as GDPR and DPDP.",
-    endpoint: "/api/v2/i18n-pack",
-    roadmapAlias: "/api/v2/rj_webstudio/full-i18n-rtl-regional-compliance-pack",
+    ...r05Endpoints[32],
     samplePayload: {
       locale: "ar-SA",
       complianceRegimes: ["GDPR", "DPDP"],
@@ -65,9 +63,7 @@ const BATCH7_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Offline-First Responsive PWA & Push Alerts",
     summary:
       "Synchronize offline mutation queues from PWA devices while tracking manifest, service worker, and cache readiness.",
-    endpoint: "/api/v2/pwa-offline",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/offline-first-responsive-pwa-push-alerts",
+    ...r05Endpoints[33],
     samplePayload: {
       deviceId: "pwa-device-01",
       previousCursor: 0,
@@ -83,9 +79,7 @@ const BATCH7_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Self-Optimizing Autonomous Domain Agent v2",
     summary:
       "Plan and execute bounded multi-step optimization DAGs with explicit step limits and token budgets.",
-    endpoint: "/api/v2/autonomous-agent",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/self-optimizing-autonomous-domain-agent-v2",
+    ...r05Endpoints[34],
     samplePayload: {
       goal: "Optimize landing page accessibility and LCP",
       maxSteps: 6,
