@@ -375,6 +375,23 @@ export const reconcileEdgeSsrSnapshot = (
       continue;
     }
 
+    if (delta.op === "revalidate") {
+      // Refresh only an existing publication. A revalidation carries no new
+      // content and cannot turn a deletion into an empty live page.
+      if (existingRoute) {
+        routes[delta.path] = {
+          ...existingRoute,
+          op: "revalidate",
+          nodeId: delta.nodeId,
+          lamport: deltaLamport,
+          ...(delta.ttlSeconds === undefined
+            ? {}
+            : { ttlSeconds: delta.ttlSeconds }),
+        };
+      }
+      continue;
+    }
+
     delete tombstones[delta.path];
     const computedContentHash =
       delta.contentHash ??

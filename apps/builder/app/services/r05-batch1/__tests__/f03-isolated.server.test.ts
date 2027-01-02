@@ -38,3 +38,27 @@ it("requires a local publishing path", () => {
     expect(schema.safeParse({ path }).success).toBe(false);
   }
 });
+
+it("revalidates content without overwriting or resurrecting a page", () => {
+  const schema = domain.edgeSsrPublishSchema;
+  const merge = domain.reconcileEdgeSsrSnapshot;
+  const initial = merge(null, schema.parse(sample));
+  const refresh = schema.parse({
+    ...sample,
+    deltas: [{ path: "/demo", op: "revalidate", ttlSeconds: 30, lamport: 4 }],
+  });
+  const next = merge(initial, refresh);
+  expect(next.routes["/demo"]).toMatchObject({
+    html: "Hello",
+    contentHash: initial.routes["/demo"].contentHash,
+    ttlSeconds: 30,
+  });
+  const removal = schema.parse({
+    ...sample,
+    deltas: [{ path: "/demo", op: "delete", lamport: 3 }],
+  });
+  const deleted = merge(initial, removal);
+  const refreshed = merge(deleted, refresh);
+  expect(refreshed.routes["/demo"]).toBeUndefined();
+  expect(refreshed.tombstones["/demo"].lamport).toBe(3);
+});
