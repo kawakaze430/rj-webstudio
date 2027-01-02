@@ -2,6 +2,10 @@ import { randomUUID } from "node:crypto";
 import { performance } from "node:perf_hooks";
 import { z } from "zod";
 import {
+  evaluateMarketplaceRules,
+  verifyPublisher,
+} from "./marketplace-policy.server";
+import {
   authenticateR05Request,
   buildNoStoreJsonResponse,
 } from "../r05-auth-guard.server";
@@ -172,8 +176,8 @@ const parseExpectedVersion = (
     return null;
   }
   const cleaned = ifMatch.replace(/^W\//, "").replace(/^"|"$/g, "");
-  const parsed = Number.parseInt(cleaned, 10);
-  if (!Number.isInteger(parsed) || parsed < 1) {
+  const parsed = Number(cleaned);
+  if (!Number.isSafeInteger(parsed) || parsed < 1) {
     return null;
   }
   return parsed;
@@ -407,6 +411,19 @@ export const createF05ComponentMarketplaceHandlers = (
 
     const artifact = buildCanonicalArtifact(payload);
     const contentDigest = sha256Canonical(artifact);
+    const policy = evaluateMarketplaceRules(
+      artifact.variants,
+      artifact.policyRules
+    );
+    const publisher = request.headers.get("x-r05-ed25519");
+    const trustedKey = process.env.R05_MARKETPLACE_PUBLIC_KEY_PEM;
+    const verified = verifyPublisher(contentDigest, publisher, trustedKey);
+    if (!policy.allowed || !verified) {
+      return buildNoStoreJsonResponse(
+        { error: { code: "PUBLISH_POLICY_DENIED" } },
+        403
+      );
+    }
     const signature = hmacSha256Hex(contentDigest, deps.signingSecret);
     const providedSignature =
       request.headers.get("x-r05-signature")?.trim() ||
@@ -431,7 +448,7 @@ export const createF05ComponentMarketplaceHandlers = (
         400
       );
     }
-    const signatureVerified = providedSignature.length > 0;
+    const signatureVerified = providedSignature !== "" || !!publisher;
 
     const headerIdempotencyKey =
       request.headers.get("idempotency-key")?.trim() ||
@@ -521,6 +538,7 @@ export const createF05ComponentMarketplaceHandlers = (
       signatureVerified,
       topologicalOrder: dagResult.order,
       policyRuleCount: payload.policyRules.length,
+      policyWarnings: policy.warnings,
       prevChecksum,
     };
 
@@ -756,6 +774,19 @@ export const createF05ComponentMarketplaceHandlers = (
 
     const artifact = buildCanonicalArtifact(payload);
     const contentDigest = sha256Canonical(artifact);
+    const policy = evaluateMarketplaceRules(
+      artifact.variants,
+      artifact.policyRules
+    );
+    const publisher = request.headers.get("x-r05-ed25519");
+    const trustedKey = process.env.R05_MARKETPLACE_PUBLIC_KEY_PEM;
+    const verified = verifyPublisher(contentDigest, publisher, trustedKey);
+    if (!policy.allowed || !verified) {
+      return buildNoStoreJsonResponse(
+        { error: { code: "PUBLISH_POLICY_DENIED" } },
+        403
+      );
+    }
     const signature = hmacSha256Hex(contentDigest, deps.signingSecret);
     const providedSignature =
       request.headers.get("x-r05-signature")?.trim() ||
@@ -780,7 +811,7 @@ export const createF05ComponentMarketplaceHandlers = (
         400
       );
     }
-    const signatureVerified = providedSignature.length > 0;
+    const signatureVerified = providedSignature !== "" || !!publisher;
 
     let degraded = false;
     let circuitOpen = false;
@@ -817,6 +848,7 @@ export const createF05ComponentMarketplaceHandlers = (
       signatureVerified,
       topologicalOrder: dagResult.order,
       policyRuleCount: payload.policyRules.length,
+      policyWarnings: policy.warnings,
       prevChecksum,
     };
 
