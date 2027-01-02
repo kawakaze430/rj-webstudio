@@ -155,7 +155,8 @@ test("F03 authenticated API writes once and rejects reuse", async (t) => {
   assert.ok((await loaded.text()).includes(rows[0].id));
   const replay = await post(request(body), alias.action);
   assert.equal(replay.status, 200);
-  assert.equal((await replay.json()).idempotentReplay, true);
+  const replayBody: unknown = await replay.json();
+  assert.deepEqual(replayBody, { featureId, idempotentReplay: true });
   const mismatch = await post(request("{}"));
   assert.equal(mismatch.status, 409);
   const audit = await prisma.r05Batch1AuditLedger.findMany({
