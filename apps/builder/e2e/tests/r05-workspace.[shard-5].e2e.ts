@@ -5,7 +5,9 @@ import { dashboardUrl, test } from "../test";
 test("R05 keeps workspace context and filters features", async ({ page }) => {
   await loginWithSecret({ page, email: "r05-navigation@webstudio.test" });
   await page.goto(`${dashboardUrl}/dashboard`);
-  await page.getByRole("link", { name: "R05 workspace" }).click();
+  const link = page.getByRole("link", { name: "R05 workspace" });
+  await expect(link).toHaveAttribute("href", /workspaceId=/);
+  await link.click();
   const search = page.getByRole("searchbox", { name: "Filter features" });
   await search.fill("missing-feature");
   await expect(page.getByText(/No matching features/)).toBeVisible();
