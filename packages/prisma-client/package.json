@@ -23,7 +23,8 @@
       "types": "./lib/prisma.d.ts",
       "import": "./prisma.mjs",
       "require": "./prisma.cjs"
-    }
+    },
+    "./generated": "./generated.mjs"
   },
   "license": "AGPL-3.0-or-later",
   "private": true,

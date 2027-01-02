@@ -1,7 +1,10 @@
+import { r05Endpoints } from "~/r05-endpoints";
 import {
   R05BatchWorkspace,
   type R05WorkspaceFeatureConfig,
 } from "~/components/r05-batch-workspace";
+
+export { loadR05Dashboard as loader } from "~/services/r05-dashboard.server";
 
 const BATCH9_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
   {
@@ -9,9 +12,7 @@ const BATCH9_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Visual CSS Container Queries & Style Queries",
     summary:
       "Author named container size queries and CSS custom property style rules with responsive layout declarations.",
-    endpoint: "/api/v2/container-queries",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/visual-css-container-queries-style-queries",
+    ...r05Endpoints[40],
     samplePayload: {
       containerName: "cardSlot",
       containerType: "inline-size",
@@ -25,9 +26,7 @@ const BATCH9_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "CSS Anchor Positioning & Popover API Author",
     summary:
       "Define anchor-positioned popovers with native modes, position-area alignment, and automatic flip fallbacks.",
-    endpoint: "/api/v2/anchor-popovers",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/css-anchor-positioning-popover-api-author",
+    ...r05Endpoints[41],
     samplePayload: {
       anchorName: "--cta-menu",
       popoverMode: "auto",
@@ -40,9 +39,7 @@ const BATCH9_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Scroll-Driven CSS Animations & View Transitions",
     summary:
       "Configure view() scroll-linked keyframes and named View Transitions without JavaScript scroll listeners.",
-    endpoint: "/api/v2/scroll-animations",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/scroll-driven-css-animations-view-transitions",
+    ...r05Endpoints[42],
     samplePayload: {
       animationName: "heroReveal",
       timeline: "view()",
@@ -64,9 +61,7 @@ const BATCH9_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "W3C DTCG Token Compiler & Multi-Brand Themes",
     summary:
       "Compile W3C Design Tokens Community Group definitions and alias references across brands and color modes.",
-    endpoint: "/api/v2/dtcg-themes",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/w3c-dtcg-token-compiler-multi-brand-themes",
+    ...r05Endpoints[43],
     samplePayload: {
       brandId: "atelier-pro",
       mode: "dark",
@@ -85,9 +80,7 @@ const BATCH9_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Bidirectional Figma Variables & Tailwind v4 Sync",
     summary:
       "Three-way reconcile Figma variables and Tailwind v4 theme tokens using configurable conflict resolution strategies.",
-    endpoint: "/api/v2/figma-tailwind-sync",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/bidirectional-figma-variables-tailwind-v4-sync",
+    ...r05Endpoints[44],
     samplePayload: {
       figmaFileKey: "figma-atelier-design-sys",
       baseTokens: { "color-primary": "#4f46e5" },

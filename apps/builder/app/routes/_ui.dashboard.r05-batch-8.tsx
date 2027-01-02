@@ -1,7 +1,10 @@
+import { r05Endpoints } from "~/r05-endpoints";
 import {
   R05BatchWorkspace,
   type R05WorkspaceFeatureConfig,
 } from "~/components/r05-batch-workspace";
+
+export { loadR05Dashboard as loader } from "~/services/r05-dashboard.server";
 
 const BATCH8_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
   {
@@ -9,9 +12,7 @@ const BATCH8_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Active-Active Multi-Region Geo-Replication",
     summary:
       "Configure home and replica regions, active-active replication mode, strict data residency, and target TTFB.",
-    endpoint: "/api/v2/multi-region",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/active-active-multi-region-geo-replication",
+    ...r05Endpoints[35],
     samplePayload: {
       homeRegion: "ap-south-1",
       replicaRegions: ["us-east-1", "eu-central-1"],
@@ -25,9 +26,7 @@ const BATCH8_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Cross-Org Federated Sharing & Data Marketplace",
     summary:
       "Issue time-bounded, scope-restricted federation grants for sharing design tokens and components across partner orgs.",
-    endpoint: "/api/v2/federated-sharing",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/cross-org-federated-sharing-data-marketplace",
+    ...r05Endpoints[36],
     samplePayload: {
       partnerOrgId: "partner-atelier-eu",
       requestedScopes: ["tokens:read", "components:read"],
@@ -40,8 +39,7 @@ const BATCH8_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Standalone Web Application",
     summary:
       "Bootstrap standalone web studio sessions with theme preferences, onboarding state, active route, and feature flags.",
-    endpoint: "/api/v2/session/bootstrap",
-    roadmapAlias: "/api/v2/rj_webstudio/standalone-web-app-webstudio",
+    ...r05Endpoints[37],
     samplePayload: {
       workspaceName: "Atelier Studio",
       theme: "dark",
@@ -56,8 +54,7 @@ const BATCH8_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Standalone Desktop Application",
     summary:
       "Reconcile pending local desktop operations with keychain-backed sync and optional air-gapped operation.",
-    endpoint: "/api/v2/desktop-sync",
-    roadmapAlias: "/api/v2/rj_webstudio/standalone-desktop-app-webstudio",
+    ...r05Endpoints[38],
     samplePayload: {
       deviceId: "tauri-mac-01",
       platform: "macos",
@@ -72,8 +69,7 @@ const BATCH8_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Final Platform Integration (P5 Atelier Creative Studio)",
     summary:
       "Coordinate cross-repo P5 platform integration targets with Zed token validation and standalone fallback controls.",
-    endpoint: "/api/v2/platform-integration",
-    roadmapAlias: "/api/v2/rj_webstudio/final-platform-integration",
+    ...r05Endpoints[39],
     samplePayload: {
       platformId: "P5",
       targetRepos: ["R17", "R23", "R09", "R30", "R05"],

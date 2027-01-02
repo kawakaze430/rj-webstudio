@@ -432,13 +432,13 @@ test("reports a browser DevTools disconnect without including private details", 
 
 test("scopes project session files for explicitly selected projects", () => {
   expect(getCliProjectSessionFile("/workspace", "project/a")).toBe(
-    "/example/workspace/.webstudio/projects/project%2Fa/project-session.json"
+    "/workspace/.webstudio/projects/project%2Fa/project-session.json"
   );
   expect(getCliProjectSessionFile("/workspace")).toBe(
-    "/example/workspace/.webstudio/project-session.json"
+    "/workspace/.webstudio/project-session.json"
   );
   expect(getCliProjectRestorePointsFile("/workspace", "project/a")).toBe(
-    "/example/workspace/.webstudio/projects/project%2Fa/restore-points.json"
+    "/workspace/.webstudio/projects/project%2Fa/restore-points.json"
   );
 });
 
