@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLoaderData } from "@remix-run/react";
+import { prepareRecordEdit } from "~/services/r05-edit";
 import { workspaceUrl } from "~/services/r05-access";
 import type { loadR05Dashboard } from "~/services/r05-dashboard.server";
 
@@ -245,18 +246,14 @@ const FeatureWorkspace = ({
   };
 
   const startEditing = (record: GenericR05Record): void => {
+    const draft = prepareRecordEdit(selected, record);
+    if (!draft) {
+      setEditingRecord(null);
+      setErrorMsg("Missing saved input or version. Refresh the record.");
+      return;
+    }
     setEditingRecord(record);
-    const defaultUpdate = activeFeature?.sampleUpdatePayload ?? {
-      ...activeFeature?.samplePayload,
-      id: record.id,
-      expectedVersion: record.version ?? 1,
-    };
-    const merged = {
-      ...defaultUpdate,
-      id: record.id,
-      expectedVersion: record.version ?? 1,
-    };
-    setEditJson(JSON.stringify(merged, null, 2));
+    setEditJson(JSON.stringify(draft, null, 2));
     setErrorMsg(null);
     setStatusMsg(null);
   };
@@ -913,6 +910,7 @@ const FeatureWorkspace = ({
                 {String(editingRecord.version ?? 1)})
               </h3>
               <textarea
+                aria-label="Update payload"
                 rows={8}
                 value={editJson}
                 onChange={(e) => setEditJson(e.target.value)}
