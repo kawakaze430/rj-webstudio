@@ -4,6 +4,7 @@ import { createServer } from "node:http";
 import { once } from "node:events";
 import { registerHooks } from "node:module";
 import { createHmac } from "node:crypto";
+import { prepareRecordEdit } from "../../apps/builder/app/services/r05-edit.ts";
 import { jsonValue } from "../../apps/builder/app/services/r05-state.server.ts";
 import { readFileSync, readdirSync } from "node:fs";
 import {
@@ -387,4 +388,44 @@ test("signed HTTP validates responses and refuses redirects", async (t) => {
   assert.equal((await send("/invalid")).reason, "INVALID_UPSTREAM_JSON");
   assert.equal(deliveries, 1);
   assert.equal(circuitBreaker.snapshot("t").length, 2);
+});
+
+test("edits preserve saved input and pin the loaded revision", () => {
+  const row = { id: "saved", version: 7 };
+  const token = { namespace: "mine", id: "old", streamSse: true };
+  const draft = prepareRecordEdit("R05-F01", { ...row, payloadJson: token });
+  assert.deepEqual(draft, {
+    namespace: "mine",
+    id: "saved",
+    expectedVersion: 7,
+  });
+  assert.equal(token.streamSse, true);
+  const input = { name: "My layout", nodes: [{ id: "card" }] };
+  const canvas = { ...row, payloadJson: { input, ast: {} } };
+  assert.deepEqual(prepareRecordEdit("R05-F02", canvas), {
+    ...input,
+    id: "saved",
+    expectedVersion: 7,
+  });
+  const edge = { siteSlug: "mine", region: "abc", routes: {} };
+  const patch = prepareRecordEdit("R05-F03", { ...row, payloadJson: edge });
+  assert.deepEqual(patch, {
+    siteSlug: "mine",
+    region: "abc",
+    deltas: [],
+    id: "saved",
+    expectedVersion: 7,
+  });
+  const cms = { sourceDocument: "original", extractedFields: [] };
+  const binding = prepareRecordEdit("R05-F04", { ...row, payloadJson: cms });
+  assert.equal(binding.sourceDocument, "original");
+  assert.equal("extractedFields" in binding, false);
+  const payload = { componentSlug: "button" };
+  assert.deepEqual(prepareRecordEdit("R05-F05", { ...row, payload }), {
+    ...payload,
+    id: "saved",
+    expectedVersion: 7,
+  });
+  assert.equal(prepareRecordEdit("R05-F02", row), null);
+  assert.equal(prepareRecordEdit("R05-F05", { id: "saved", payload }), null);
 });

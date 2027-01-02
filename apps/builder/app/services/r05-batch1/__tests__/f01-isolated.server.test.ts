@@ -34,3 +34,14 @@ it("rejects missing references and cycles", () => {
     expect(domain.compileW3cTokensToCssLayer(input).ok).toBe(false);
   }
 });
+
+it("rejects empty or ambiguous CSS names and cross-type aliases", () => {
+  const schema = domain.F01TokenPayloadSchema;
+  const color = sample.tokens.brand;
+  for (const tokens of [{}, { "brand.red": color, "brand-red": color }]) {
+    expect(schema.safeParse({ ...sample, tokens }).success).toBe(false);
+  }
+  const input = schema.parse(sample);
+  input.tokens.action.$type = "duration";
+  expect(domain.compileW3cTokensToCssLayer(input).ok).toBe(false);
+});

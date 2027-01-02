@@ -53,14 +53,23 @@ export const F01TokenPayloadSchema = z.object({
     .max(64)
     .regex(/^[a-z0-9-]+$/i)
     .default("tokens"),
-  tokens: z.record(
-    z
-      .string()
-      .min(1)
-      .max(120)
-      .regex(/^[a-zA-Z0-9_.-]+$/),
-    TokenEntrySchema
-  ),
+  tokens: z
+    .record(
+      z
+        .string()
+        .min(1)
+        .max(120)
+        .regex(/^[a-zA-Z0-9_.-]+$/),
+      TokenEntrySchema
+    )
+    .refine((tokens) => {
+      const keys = Object.keys(tokens);
+      if (keys.length === 0 || keys.length > 4096) {
+        return false;
+      }
+      const names = keys.map((key) => key.replaceAll(".", "-"));
+      return new Set(names).size === names.length;
+    }),
   expectedVersion: z.number().int().positive().optional(),
   simulateUpstreamFailure: z.boolean().optional(),
   streamSse: z.boolean().optional(),
@@ -91,7 +100,10 @@ export const compileW3cTokensToCssLayer = (
     if (typeof rawVal === "string") {
       const match = ALIAS_REF_REGEX.exec(rawVal.trim());
       if (match && match[1]) {
-        if (!Object.hasOwn(payload.tokens, match[1])) {
+        if (
+          !Object.hasOwn(payload.tokens, match[1]) ||
+          payload.tokens[match[1]].$type !== payload.tokens[key].$type
+        ) {
           return { ok: false, cycleNodes: [key, match[1]] };
         }
         edges.push({ from: match[1], to: key });
@@ -359,7 +371,7 @@ export const handleF01Action = async (
       {
         error: {
           code: "TOKEN_ALIAS_CYCLE",
-          message: "Cyclic design token alias graph rejected.",
+          message: "Token aliases must resolve without cycles or type changes.",
           cycleNodes: compiledResult.cycleNodes,
         },
       },
