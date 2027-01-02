@@ -1,7 +1,10 @@
+import { r05Endpoints } from "~/r05-endpoints";
 import {
   R05BatchWorkspace,
   type R05WorkspaceFeatureConfig,
 } from "~/components/r05-batch-workspace";
+
+export { loadR05Dashboard as loader } from "~/services/r05-dashboard.server";
 
 const BATCH16_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
   {
@@ -9,9 +12,7 @@ const BATCH16_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Legacy WordPress / Webflow / Framer Importer v2",
     summary:
       "Ingest WP/Webflow/Framer sites into semantic R05 DOM, extracted DTCG tokens, and redirect maps (>90% SSIM parity, <2min/10 pages).",
-    endpoint: "/api/v2/legacy-importer-v2",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/legacy-wordpress-webflow-framer-importer-v2",
+    ...r05Endpoints[75],
     samplePayload: {
       importName: "acme-webflow-migration",
       sourcePlatform: "webflow",
@@ -31,9 +32,7 @@ const BATCH16_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Edge-Side Personalization Rules for R26 CRM Segments",
     summary:
       "Swap hero copy, logos, and CTAs at the edge using opaque R26 segment cookies (<15ms SLA, zero PII in cookies, tracked in R16).",
-    endpoint: "/api/v2/edge-personalization",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/edge-side-personalization-rules-for-r26-crm-segments",
+    ...r05Endpoints[76],
     samplePayload: {
       ruleName: "enterprise-abm-hero",
       crmSegmentKey: "enterprise_tier_1",
@@ -55,9 +54,7 @@ const BATCH16_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Generative Brand-System Evolution & Layout Critique",
     summary:
       "Propose non-destructive branched token/layout evolutions informed by R07 engagement and R16 experiment winners.",
-    endpoint: "/api/v2/brand-evolution",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/generative-brand-system-evolution-layout-critique",
+    ...r05Endpoints[77],
     samplePayload: {
       proposalName: "q2-contrast-refresh",
       targetBranch: "draft/brand-refresh-q2",
@@ -79,9 +76,7 @@ const BATCH16_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Open-Weight AI Model Research & GPU/Fine-Tuning Strategy",
     summary:
       "Track commercial-safe open-weight VLMs/coding MoEs (Apache-2.0/MIT) with QLoRA GPU sizing and strict R17 (OWN-12) image-gen delegation.",
-    endpoint: "/api/v2/open-weight-ai-strategy",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/open-weight-ai-model-research-gpu-fine-tuning-strategy",
+    ...r05Endpoints[78],
     samplePayload: {
       profileName: "ui-vlm-prod-qwen3",
       modality: "ui-vlm",
@@ -98,9 +93,7 @@ const BATCH16_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Autonomous Natural-Language AI Execution",
     summary:
       "Multimodal NL-to-JSON-Patch execution routed through R38 with Lighthouse LCP <2.5s, WCAG 2.2 AA, and XSS/CSP gates.",
-    endpoint: "/api/v2/autonomous-nl-exec",
-    roadmapAlias:
-      "/api/v2/rj_webstudio/autonomous-natural-language-ai-execution",
+    ...r05Endpoints[79],
     samplePayload: {
       commandName: "hero-token-update",
       inputModality: "text",

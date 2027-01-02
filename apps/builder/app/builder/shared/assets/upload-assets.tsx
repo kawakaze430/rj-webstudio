@@ -694,6 +694,12 @@ export const uploadAssets = async <T extends File | URL>(
     return new Map();
   }
 
+  // Fingerprinting yields to Web Crypto. A queued upload can finish and
+  // release its reservation before this invocation finishes hashing.
+  const shouldDeduplicate = options.deduplicate !== false;
+  const ownersAtStart = shouldDeduplicate
+    ? new Map(inFlightUploadsByKey)
+    : undefined;
   const filesData = await getFilesData(
     type,
     filesOrUrls,
@@ -708,8 +714,6 @@ export const uploadAssets = async <T extends File | URL>(
     return new Map();
   }
 
-  const shouldDeduplicate = options.deduplicate !== false;
-
   // Filter out duplicates inside filesData when deduplication is enabled
   const uniqueFilesDataByFingerprint = shouldDeduplicate
     ? getUniqueFilesData(filesData)
@@ -719,7 +723,8 @@ export const uploadAssets = async <T extends File | URL>(
   const inFlightUploadPromises = new Map<string, Promise<string | undefined>>();
   if (shouldDeduplicate) {
     for (const [uploadKey, fileData] of uniqueFilesDataByFingerprint) {
-      const inFlightPromise = inFlightUploadsByKey.get(uploadKey);
+      const inFlightPromise =
+        inFlightUploadsByKey.get(uploadKey) ?? ownersAtStart?.get(uploadKey);
       if (inFlightPromise === undefined) {
         continue;
       }
