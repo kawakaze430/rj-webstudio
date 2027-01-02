@@ -2,8 +2,6 @@ import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import {
   Box,
   Flex,
-  List,
-  ListItem,
   Text,
   TooltipProvider,
   Toaster,
@@ -30,6 +28,7 @@ import { useStore } from "@nanostores/react";
 import { CloneProjectDialog } from "~/shared/clone-project";
 import { setSharedStores, $user } from "~/shared/nano-states";
 import { $workspaces } from "~/dashboard/workspace";
+import { canOpenR05, workspaceUrl } from "~/services/r05-access";
 import { dashboardPath } from "~/shared/router-utils";
 import { CollapsibleSection } from "~/builder/shared/collapsible-section";
 import { ProfileMenu } from "./profile-menu";
@@ -92,6 +91,7 @@ const CloneProject = ({
 
 const NavigationItems = ({
   items,
+  workspaceId,
 }: {
   items: Array<{
     to: string;
@@ -99,37 +99,28 @@ const NavigationItems = ({
     children: string;
     target?: string;
   }>;
-}) => {
-  const location = useLocation();
-  const searchParams = new URLSearchParams(location.search);
-  const workspaceId = searchParams.get("workspaceId");
+  workspaceId?: string;
+}) => (
+  <InsetList>
+    {items.map((item) => {
+      const to =
+        workspaceId && item.target === undefined
+          ? workspaceUrl(item.to, workspaceId)
+          : item.to;
 
-  return (
-    <List asChild>
-      <InsetList>
-        {items.map((item, index) => {
-          const to =
-            workspaceId && item.target === undefined
-              ? `${item.to}?workspaceId=${workspaceId}`
-              : item.to;
-
-          return (
-            <ListItem asChild index={index} key={index}>
-              <InsetListItem asChild>
-                <NavLink to={to} end target={item.target}>
-                  {item.prefix}
-                  <Text variant="labels" color="main">
-                    {item.children}
-                  </Text>
-                </NavLink>
-              </InsetListItem>
-            </ListItem>
-          );
-        })}
-      </InsetList>
-    </List>
-  );
-};
+      return (
+        <InsetListItem asChild key={item.to}>
+          <NavLink to={to} end target={item.target}>
+            {item.prefix}
+            <Text variant="labels" color="main">
+              {item.children}
+            </Text>
+          </NavLink>
+        </InsetListItem>
+      );
+    })}
+  </InsetList>
+);
 
 const $data = atom<DashboardData | undefined>();
 
@@ -227,6 +218,13 @@ export const Dashboard = () => {
       children: "Projects",
     },
   ];
+  if (canOpenR05(data.role, currentWorkspaceId, isWorkspaceSuspended)) {
+    navItems.push({
+      to: "/dashboard/r05",
+      prefix: <BodyIcon />,
+      children: "R05 workspace",
+    });
+  }
 
   return (
     <TooltipProvider>
@@ -279,12 +277,18 @@ export const Dashboard = () => {
                     }}
                   />
                 </Flex>
-                <NavigationItems items={navItems} />
+                <NavigationItems
+                  items={navItems}
+                  workspaceId={currentWorkspaceId}
+                />
                 <Separator />
               </>
             ) : (
               <CollapsibleSection label="Workspace" fullWidth>
-                <NavigationItems items={navItems} />
+                <NavigationItems
+                  items={navItems}
+                  workspaceId={currentWorkspaceId}
+                />
               </CollapsibleSection>
             )}
           </nav>

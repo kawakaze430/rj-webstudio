@@ -1,90 +1,23 @@
-import { prisma } from "@webstudio-is/prisma-client";
-import env from "~/env/env.server";
-import { sessionStorage } from "../session.server";
-import {
-  createPrismaAuthGuardDeps,
-  type PrismaAuthLookupClient,
-  type SessionReader,
-} from "../r05-auth-composition.server";
-import type { AuthGuardDependencies } from "../r05-auth-guard.server";
-import {
-  TenantCircuitBreaker,
-  TenantRateLimiter,
-} from "../r05-batch1/resilience-and-crypto.server";
-import {
-  PrismaR05Batch7Repository,
-  type PrismaBatch7Client,
-} from "./prisma-repositories.server";
+import { batchRuntime } from "../r05-request.server";
+import { PrismaR05Batch7Repository } from "./prisma-repositories.server";
 
-export interface Batch7RuntimeDeps {
-  readonly authDeps: AuthGuardDependencies;
-  readonly repository: PrismaR05Batch7Repository;
-  readonly circuitBreaker: TenantCircuitBreaker;
-  readonly rateLimiter: TenantRateLimiter;
-  readonly signingSecret: string;
-}
-
-const defaultSessionReader: SessionReader = {
-  getUserIdFromCookie: async (cookieHeader: string) => {
-    try {
-      const session = await sessionStorage.getSession(cookieHeader);
-      const user = session.get("user") as { id?: unknown } | undefined;
-      if (user && typeof user.id === "string" && user.id.length > 0) {
-        return user.id;
-      }
-      const directUserId = session.get("userId");
-      return typeof directUserId === "string" && directUserId.length > 0
-        ? directUserId
-        : null;
-    } catch {
-      return null;
-    }
-  },
-};
-
-export const createBatch7RuntimeDeps = (params: {
-  readonly authDb: PrismaAuthLookupClient;
-  readonly batch7Db: PrismaBatch7Client;
-  readonly sessionReader?: SessionReader;
-  readonly signingSecret: string;
-  readonly rateLimitCapacity?: number;
-}): Batch7RuntimeDeps => {
-  const secret = params.signingSecret.trim();
-  if (secret.length < 16) {
-    throw new Error(
-      "R05_BATCH7_CONFIG_ERROR: signingSecret must be at least 16 characters."
-    );
-  }
+export const getBatch7RuntimeDeps = () => {
+  const scope = batchRuntime(7);
   return {
-    authDeps: createPrismaAuthGuardDeps({
-      db: params.authDb,
-      sessionReader: params.sessionReader ?? defaultSessionReader,
-      signingSecret: secret,
-    }),
-    repository: new PrismaR05Batch7Repository(params.batch7Db),
-    circuitBreaker: new TenantCircuitBreaker(5, 30_000),
-    rateLimiter: new TenantRateLimiter(params.rateLimitCapacity ?? 60, 1),
-    signingSecret: secret,
+    authDeps: scope.auth,
+    get repository() {
+      return new PrismaR05Batch7Repository(scope.db);
+    },
+    get circuitBreaker() {
+      return scope.circuitBreaker;
+    },
+    get rateLimiter() {
+      return scope.rateLimiter;
+    },
+    get signingSecret() {
+      return scope.signingSecret;
+    },
   };
 };
 
-let cachedProductionDeps: Batch7RuntimeDeps | null = null;
-
-export const getBatch7RuntimeDeps = (): Batch7RuntimeDeps => {
-  if (cachedProductionDeps) {
-    return cachedProductionDeps;
-  }
-  const secret = env.AUTH_SECRET?.trim() ?? "";
-  if (secret.length < 16) {
-    throw new Error(
-      "R05_BATCH7_CONFIG_ERROR: env.AUTH_SECRET must be configured (>= 16 chars) for Batch 7."
-    );
-  }
-  cachedProductionDeps = createBatch7RuntimeDeps({
-    authDb: prisma as unknown as PrismaAuthLookupClient,
-    batch7Db: prisma as unknown as PrismaBatch7Client,
-    sessionReader: defaultSessionReader,
-    signingSecret: secret,
-  });
-  return cachedProductionDeps;
-};
+export type Batch7RuntimeDeps = ReturnType<typeof getBatch7RuntimeDeps>;

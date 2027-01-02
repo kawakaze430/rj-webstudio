@@ -32,6 +32,10 @@ export interface SessionLookupResult {
 }
 
 export interface AuthGuardDependencies {
+  readonly currentRoles?: (
+    actorId: string,
+    tenantId: string
+  ) => Promise<readonly R05Role[]>;
   readonly lookupApiKeyByHash: (
     sha256HashHex: string
   ) => Promise<ApiKeyRecord | null>;
@@ -155,7 +159,12 @@ const verifySignedBearer = (
       typeof r === "string" &&
       Object.prototype.hasOwnProperty.call(ROLE_WEIGHT, r)
   );
-  if (!sub || !tenantId || exp <= Math.floor(Date.now() / 1000)) {
+  if (
+    !sub ||
+    !tenantId ||
+    !Number.isSafeInteger(exp) ||
+    exp <= Math.floor(Date.now() / 1000)
+  ) {
     return null;
   }
   return {
@@ -223,7 +232,13 @@ export const authenticateR05Request = async (
         };
       }
     }
-  } else if (cookieHeader.length > 0) {
+  } else if (authHeader === "" && cookieHeader.length > 0) {
+    if (
+      !["HEAD", "GET"].includes(request.method) &&
+      request.headers.get("origin") !== new URL(request.url).origin
+    ) {
+      return failAuth(403, "FORBIDDEN_ROLE", "Same-origin request required.");
+    }
     const session = await deps.resolveSessionCookie(cookieHeader);
     if (session) {
       principal = {
@@ -264,6 +279,20 @@ export const authenticateR05Request = async (
     );
   }
 
+  const selected = new URL(request.url).searchParams.getAll("workspaceId");
+  if (
+    selected.length > 1 ||
+    (selected.length && selected[0] !== principal.tenantId)
+  ) {
+    return failAuth(403, "TENANT_MISMATCH", "Invalid workspace selection.");
+  }
+  if (deps.currentRoles) {
+    const live = await deps.currentRoles(principal.actorId, principal.tenantId);
+    principal = {
+      ...principal,
+      roles: principal.roles.filter((role) => hasSufficientRole(live, role)),
+    };
+  }
   const requiredRole = options.requiredRole ?? "viewer";
   if (!hasSufficientRole(principal.roles, requiredRole)) {
     return failAuth(
