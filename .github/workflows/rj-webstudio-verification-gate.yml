@@ -116,6 +116,12 @@ jobs:
           done
       - name: Exercise real Prisma transactions and authenticated writes
         run: pnpm exec tsx --conditions=webstudio apps/builder/scripts/r05-postgres.integration.ts
+      - name: Run installed batch one domain and PostgreSQL route tests
+        run: |
+          ./apps/builder/node_modules/.bin/vitest run --config apps/builder/app/services/r05-batch1/vitest.config.ts
+          for suite in apps/builder/scripts/r05-f*.integration.ts; do
+            pnpm exec tsx --conditions=webstudio "$suite"
+          done
       - name: Format check
         run: pnpm exec oxfmt --check scripts/ci apps/builder/app/services/r05-auth-guard.server.ts apps/builder/app/services/r05-auth-guard.server.test.ts
       - name: Lint check
