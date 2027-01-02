@@ -1,3 +1,4 @@
+import { batchRuntime } from "../r05-request.server";
 import { randomUUID } from "node:crypto";
 import { performance } from "node:perf_hooks";
 import { z } from "zod";
@@ -25,6 +26,7 @@ export const F06_ROUTE_SOURCE = "/api/v2/cwv-optimizer";
 export const F06_MEMORY_CEILING_MB = 512;
 
 export const F06MetricSchema = z.object({
+  schemaVersion: z.literal(1).optional(),
   id: z.string().min(1).max(120).optional(),
   routePath: z.string().min(1).max(256).startsWith("/"),
   lcpMs: z.number().min(0).max(60_000),
@@ -310,33 +312,19 @@ export const handleF06Loader = async (
 
   const bitmapFilter = intersectTenantBitmaps([0b1111_0011], [0b1010_1111]);
 
-  const rawRecords = idParam
-    ? [
-        await deps.repository.findById(
-          "r05CoreF06State",
-          auth.principal.tenantId,
-          idParam
-        ),
-      ].filter((r): r is NonNullable<typeof r> => r !== null)
-    : await deps.repository.listByTenant(
-        "r05CoreF06State",
-        auth.principal.tenantId,
-        50
-      );
-
-  const records = rawRecords.filter((rec) => {
-    const p = rec.payloadJson as { routePath?: string } | undefined;
-    const m = rec.extraMetaJson as { plan?: CwvOptimizationPlan } | undefined;
-    if (
-      routePrefix &&
-      (!p?.routePath || !p.routePath.startsWith(routePrefix))
-    ) {
-      return false;
-    }
-    if (gradeFilter && m?.plan?.grade !== gradeFilter) {
-      return false;
-    }
-    return true;
+  if (gradeFilter && !["good","needs-improvement","poor"].includes(gradeFilter)) {
+    return buildNoStoreJsonResponse({ error: { code: "INVALID_GRADE" } },400);
+  }
+  const records = await batchRuntime(2).db.r05CoreF06State.findMany({
+    where: {
+      tenantId: auth.principal.tenantId,
+      deletedAt: null,
+      ...(idParam ? { id: idParam } : {}),
+      ...(routePrefix ? { payloadJson: { path: ["routePath"], string_starts_with: routePrefix } } : {}),
+      ...(gradeFilter ? { extraMetaJson: { path: ["plan","grade"], equals: gradeFilter } } : {}),
+    },
+    orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
+    take: 50,
   });
 
   const ledger = await deps.repository.listLedgerEntries(
@@ -461,6 +449,9 @@ export const handleF06Action = async (
     );
   }
 
+  if (!["PUT","POST","PATCH"].includes(method)) {
+    return buildNoStoreJsonResponse({error:{code:"METHOD_NOT_ALLOWED"}},405);
+  }
   let rawBody: unknown;
   try {
     rawBody = await request.json();
@@ -501,13 +492,7 @@ export const handleF06Action = async (
     payload.authorizedShardMask ?? [0b1111_1111],
     [0b1011_0111]
   );
-  const payloadHash = sha256Canonical({
-    routePath: payload.routePath,
-    lcpMs: payload.lcpMs,
-    clsScore: payload.clsScore,
-    inpMs: payload.inpMs,
-    ttfbMs: payload.ttfbMs,
-  });
+  const payloadHash = sha256Canonical({ actorId: auth.principal.actorId, payload });
 
   let degraded = false;
   if (
@@ -622,7 +607,7 @@ export const handleF06Action = async (
           planSignature?: string;
         }
       | undefined;
-    if (meta?.payloadHash && meta.payloadHash !== payloadHash) {
+    if (meta?.payloadHash !== payloadHash) {
       return buildNoStoreJsonResponse(
         {
           error: {
@@ -648,7 +633,7 @@ export const handleF06Action = async (
     );
   }
 
-  const recordId = payload.id ?? `f06_${randomUUID()}`;
+  const recordId = randomUUID();
   const auditChecksum = await appendF06Audit(
     deps,
     auth.principal,
