@@ -114,6 +114,7 @@ export const visualCanvasPayloadSchema = z.object({
 });
 
 export const visualCanvasPatchSchema = visualCanvasPayloadSchema.extend({
+  expectedVersion: z.number().int().positive(),
   id: z.string().trim().min(1).max(120).optional(),
 });
 
@@ -1077,7 +1078,7 @@ export const createF02VisualCanvasHandlers = (
         );
       }
 
-      const expectedVersion = payload.expectedVersion ?? existing.version;
+      const expectedVersion = payload.expectedVersion;
       if (expectedVersion !== existing.version) {
         return buildNoStoreJsonResponse(
           {

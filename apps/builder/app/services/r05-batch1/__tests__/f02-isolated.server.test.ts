@@ -31,3 +31,12 @@ it("rejects duplicate node names and unsafe CSS selectors", () => {
     expect(schema.safeParse({ ...sample, nodes }).success).toBe(false);
   }
 });
+
+it("requires the client version on each update", () => {
+  const schema = domain.visualCanvasPatchSchema;
+  expect(schema.safeParse(sample).success).toBe(false);
+  const zero = schema.safeParse({ ...sample, expectedVersion: 0 });
+  expect(zero.success).toBe(false);
+  const input = schema.parse({ ...sample, expectedVersion: 2 });
+  expect(input.expectedVersion).toBe(2);
+});
