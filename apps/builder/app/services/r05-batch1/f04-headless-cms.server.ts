@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { performance } from "node:perf_hooks";
 import { z } from "zod";
+import { dispatchSignedUpstream } from "../r05-upstream-adapter.server";
 import {
   authenticateR05Request,
   buildNoStoreJsonResponse,
@@ -247,7 +248,7 @@ const resolvePathInJson = (
       if (arrayMatch) {
         const key = arrayMatch[1];
         const idx = Number.parseInt(arrayMatch[2], 10);
-        if (!isPlainRecord(cursor) || !(key in cursor)) {
+        if (!isPlainRecord(cursor) || !Object.hasOwn(cursor, key)) {
           return { found: false, value: undefined };
         }
         const arr = cursor[key];
@@ -265,7 +266,7 @@ const resolvePathInJson = (
         cursor = cursor[idx];
         continue;
       }
-      if (!isPlainRecord(cursor) || !(seg in cursor)) {
+      if (!isPlainRecord(cursor) || !Object.hasOwn(cursor, seg)) {
         return { found: false, value: undefined };
       }
       cursor = cursor[seg];
@@ -483,6 +484,39 @@ const analyzeGraphqlQuery = (graphqlQuery: string): F04GraphqlAnalysis => {
   };
 };
 
+const inferenceSchema = z.object({
+  valuesByFieldKey: z.record(z.string(), z.unknown()),
+  confidenceByFieldKey: z
+    .record(z.string(), z.number().min(0).max(1))
+    .optional(),
+});
+
+const cmsExtractor = (deps: F04HeadlessCmsDeps, tenantId: string) => {
+  if (deps.upstreamExtractor || !process.env.R05_R38_CMS_URL?.trim()) {
+    return deps.upstreamExtractor;
+  }
+  return async (input: F04HeadlessCmsInput) => {
+    const result = await dispatchSignedUpstream({
+      tenantId,
+      featureId: FEATURE_ID,
+      operation: "extract",
+      envVarName: "R05_R38_CMS_URL",
+      signingSecret: deps.authDeps.signingSecret,
+      circuitBreaker: deps.circuitBreaker,
+      timeoutMs: 600,
+      payload: {
+        schemaVersion: 1,
+        fieldBindings: input.fieldBindings,
+        sourceDocument: input.sourceDocument,
+      },
+    });
+    if (!result.dispatched) {
+      throw new Error("CMS inference unavailable");
+    }
+    return inferenceSchema.parse(result.responseBody);
+  };
+};
+
 export const runExtractionPipeline = async (
   input: F04HeadlessCmsInput,
   tenantId: string,
@@ -506,7 +540,27 @@ export const runExtractionPipeline = async (
     fallbackReason = "TENANT_CIRCUIT_BREAKER_OPEN";
   } else if (upstreamExtractor) {
     try {
-      upstreamResult = await upstreamExtractor(input);
+      const result = inferenceSchema.parse(await upstreamExtractor(input));
+      const entries = Object.entries(result.valuesByFieldKey);
+      if (entries.length === 0 || entries.length > input.fieldBindings.length) {
+        throw new Error("Unexpected extraction size");
+      }
+      for (const [key, value] of entries) {
+        const binding = input.fieldBindings.find((b) => b.fieldKey === key);
+        if (!binding || value == null) {
+          throw new Error("Unexpected extraction field");
+        }
+        const exact = resolvePathInJson(parsedJson, binding.graphqlPath);
+        const grounded = exact.found
+          ? sha256Canonical(value) === sha256Canonical(exact.value)
+          : typeof value === "string" &&
+            value.trim().length > 0 &&
+            input.sourceDocument.includes(value);
+        if (!grounded) {
+          throw new Error("Ungrounded extraction");
+        }
+      }
+      upstreamResult = result;
       circuitBreaker.recordSuccess(tenantId);
     } catch {
       degraded = true;
@@ -975,7 +1029,7 @@ export const createF04HeadlessCmsHandlers = (
       input,
       auth.principal.tenantId,
       circuitBreaker,
-      deps.upstreamExtractor
+      cmsExtractor(deps, auth.principal.tenantId)
     );
 
     const recordId = randomUUID();
@@ -1183,7 +1237,7 @@ export const createF04HeadlessCmsHandlers = (
       mergedInput,
       auth.principal.tenantId,
       circuitBreaker,
-      deps.upstreamExtractor
+      cmsExtractor(deps, auth.principal.tenantId)
     );
 
     const requestPayloadHash = sha256Canonical({

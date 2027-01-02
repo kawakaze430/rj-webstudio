@@ -45,3 +45,28 @@ it("rejects ambiguous field bindings", () => {
   const schema = domain.f04HeadlessCmsSchema;
   expect(schema.safeParse({ ...sample, fieldBindings }).success).toBe(false);
 });
+
+it("checks inferred fields against the actual bound path", async () => {
+  const input = domain.f04HeadlessCmsSchema.parse({
+    ...sample,
+    sourceDocument: '{"article":{"title":"Page","author":"Other"}}',
+  });
+  const extract = (title: string) =>
+    domain.runExtractionPipeline(
+      input,
+      "tenant",
+      new TenantCircuitBreaker(),
+      async () => ({
+        valuesByFieldKey: { title },
+        confidenceByFieldKey: { title: 0.8 },
+      })
+    );
+  const verified = await extract("Page");
+  expect(verified.extractedFields[0].strategy).toBe("upstream_pool");
+  expect(verified.extractedFields[0].sourceSpan.excerpt).toBe("Page");
+  for (const candidate of ["Other", "invented"]) {
+    const fallback = await extract(candidate);
+    expect(fallback.degraded).toBe(true);
+    expect(fallback.extractedFields[0].extractedValue).toBe("Page");
+  }
+});
