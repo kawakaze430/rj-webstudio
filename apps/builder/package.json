@@ -89,6 +89,7 @@
     "@webstudio-is/image": "workspace:*",
     "@webstudio-is/plans": "workspace:*",
     "@webstudio-is/postgrest": "workspace:*",
+    "@webstudio-is/prisma-client": "workspace:*",
     "@webstudio-is/project": "workspace:*",
     "@webstudio-is/project-build": "workspace:*",
     "@webstudio-is/project-migrations": "workspace:*",

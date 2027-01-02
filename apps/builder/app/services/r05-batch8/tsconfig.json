@@ -1,0 +1,36 @@
+{
+  "extends": "../../../../../packages/tsconfig/base.json",
+  "include": [
+    "./**/*.ts",
+    "../r05-auth-guard.server.ts",
+    "../r05-auth-composition.server.ts",
+    "../r05-batch1/prisma-repositories.server.ts",
+    "../r05-batch1/resilience-and-crypto.server.ts",
+    "../../routes/api.v2.multi-region.ts",
+    "../../routes/api.v2.rj_webstudio.active-active-multi-region-geo-replication.ts",
+    "../../routes/api.v2.federated-sharing.ts",
+    "../../routes/api.v2.rj_webstudio.cross-org-federated-sharing-data-marketplace.ts",
+    "../../routes/api.v2.session.bootstrap.ts",
+    "../../routes/api.v2.rj_webstudio.standalone-web-app-webstudio.ts",
+    "../../routes/api.v2.desktop-sync.ts",
+    "../../routes/api.v2.rj_webstudio.standalone-desktop-app-webstudio.ts",
+    "../../routes/api.v2.platform-integration.ts",
+    "../../routes/api.v2.rj_webstudio.final-platform-integration.ts"
+  ],
+  "compilerOptions": {
+    "noEmit": true,
+    "skipLibCheck": true,
+    "declaration": false,
+    "emitDeclarationOnly": false,
+    "declarationDir": null,
+    "types": ["node"],
+    "paths": {
+      "~/*": ["../../*"],
+      "vitest": ["../../../../node_modules/vitest"],
+      "zod": ["../../../../node_modules/zod"],
+      "@webstudio-is/prisma-client": [
+        "../../../../../packages/prisma-client/src/prisma.ts"
+      ]
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "extends": "../../../../../packages/tsconfig/base.json",
+  "include": [
+    "./**/*.ts",
+    "../r05-auth-guard.server.ts",
+    "../r05-auth-composition.server.ts",
+    "../r05-batch1/prisma-repositories.server.ts",
+    "../r05-batch1/resilience-and-crypto.server.ts",
+    "../../routes/api.v2.branded-email.ts",
+    "../../routes/api.v2.rj_webstudio.r25-branded-email-edge-inbound-reply-pipe.ts",
+    "../../routes/api.v2.sso-scim.ts",
+    "../../routes/api.v2.rj_webstudio.sso-saml-oidc-scim-immutable-audit-log.ts",
+    "../../routes/api.v2.lightrag-graph.ts",
+    "../../routes/api.v2.rj_webstudio.r42-lightrag-multi-hop-context-enrichment.ts",
+    "../../routes/api.v2.multilingual-voice.ts",
+    "../../routes/api.v2.rj_webstudio.r02-multilingual-tts-r10-voice-command-mode.ts",
+    "../../routes/api.v2.neural-ocr.ts",
+    "../../routes/api.v2.rj_webstudio.r34-neural-ocr-r43-attachment-ingestion.ts"
+  ],
+  "compilerOptions": {
+    "noEmit": true,
+    "skipLibCheck": true,
+    "declaration": false,
+    "emitDeclarationOnly": false,
+    "declarationDir": null,
+    "types": ["node"],
+    "paths": {
+      "~/*": ["../../*"],
+      "vitest": ["../../../../node_modules/vitest"],
+      "zod": ["../../../../node_modules/zod"],
+      "@webstudio-is/prisma-client": [
+        "../../../../../packages/prisma-client/src/prisma.ts"
+      ]
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "extends": "../../../../../packages/tsconfig/base.json",
+  "include": [
+    "./**/*.ts",
+    "../r05-auth-guard.server.ts",
+    "../r05-auth-composition.server.ts",
+    "../r05-batch1/prisma-repositories.server.ts",
+    "../r05-batch1/resilience-and-crypto.server.ts",
+    "../../routes/api.v2.telemetry-otel.ts",
+    "../../routes/api.v2.rj_webstudio.r07-telemetry-error-usage-metering-hook.ts",
+    "../../routes/api.v2.mcp-gateway.ts",
+    "../../routes/api.v2.rj_webstudio.typed-mcp-server-tool-schema-contract.ts",
+    "../../routes/api.v2.cloudevents-bridge.ts",
+    "../../routes/api.v2.rj_webstudio.r03-cloudevents-durable-workflow-bridge.ts",
+    "../../routes/api.v2.hybrid-search.ts",
+    "../../routes/api.v2.rj_webstudio.r24-hybrid-lexical-vector-search-adapter.ts",
+    "../../routes/api.v2.ci-quality-gate.ts",
+    "../../routes/api.v2.rj_webstudio.automated-contract-load-regression-ci-suite.ts"
+  ],
+  "compilerOptions": {
+    "noEmit": true,
+    "skipLibCheck": true,
+    "declaration": false,
+    "emitDeclarationOnly": false,
+    "declarationDir": null,
+    "types": ["node"],
+    "paths": {
+      "~/*": ["../../*"],
+      "vitest": ["../../../../node_modules/vitest"],
+      "zod": ["../../../../node_modules/zod"],
+      "@webstudio-is/prisma-client": [
+        "../../../../../packages/prisma-client/src/prisma.ts"
+      ]
+    }
+  }
+}

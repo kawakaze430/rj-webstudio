@@ -1,0 +1,36 @@
+{
+  "extends": "../../../../../packages/tsconfig/base.json",
+  "include": [
+    "./**/*.ts",
+    "../r05-auth-guard.server.ts",
+    "../r05-auth-composition.server.ts",
+    "../r05-batch1/prisma-repositories.server.ts",
+    "../r05-batch1/resilience-and-crypto.server.ts",
+    "../../routes/api.v2.crdt-branches.ts",
+    "../../routes/api.v2.rj_webstudio.r11-multiplayer-crdt-canvas-branching.ts",
+    "../../routes/api.v2.rebac-governance.ts",
+    "../../routes/api.v2.rj_webstudio.r22-rebac-component-publish-governance.ts",
+    "../../routes/api.v2.code-island-slots.ts",
+    "../../routes/api.v2.rj_webstudio.bidirectional-r36-interactive-code-island-slots.ts",
+    "../../routes/api.v2.edge-experiments.ts",
+    "../../routes/api.v2.rj_webstudio.zero-flicker-r16-edge-experiment-bandit-slots.ts",
+    "../../routes/api.v2.art-directed-media.ts",
+    "../../routes/api.v2.rj_webstudio.r17-art-directed-responsive-media-slots.ts"
+  ],
+  "compilerOptions": {
+    "noEmit": true,
+    "skipLibCheck": true,
+    "declaration": false,
+    "emitDeclarationOnly": false,
+    "declarationDir": null,
+    "types": ["node"],
+    "paths": {
+      "~/*": ["../../*"],
+      "vitest": ["../../../../node_modules/vitest"],
+      "zod": ["../../../../node_modules/zod"],
+      "@webstudio-is/prisma-client": [
+        "../../../../../packages/prisma-client/src/prisma.ts"
+      ]
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { r05Endpoints, r05RouteFile } from "./app/r05-endpoints";
 import { resolve } from "node:path";
 import { defineConfig, loadEnv } from "vite";
 import { vitePlugin as remix } from "@remix-run/dev";
@@ -18,7 +19,31 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [
+      {
+        name: "prisma-native-runtime",
+        enforce: "pre",
+        apply: "build",
+        resolveId(source, importer, options) {
+          // Preserve the TypeScript workspace wrapper. Only the generated
+          // Node runtime must stay outside the server bundle.
+          if (
+            options.ssr &&
+            source === "./__generated__" &&
+            importer?.endsWith("/prisma-client/src/prisma.ts")
+          ) {
+            return {
+              id: "@webstudio-is/prisma-client/generated",
+              external: true,
+            };
+          }
+        },
+      },
       remix({
+        // Only the catalogued resource modules are served through the
+        // transactional /api/v2/* dispatcher. Other routes keep precedence.
+        ignoredRouteFiles: r05Endpoints.flatMap(({ endpoint, roadmapAlias }) =>
+          [endpoint, roadmapAlias].map((path) => `**/${r05RouteFile(path)}`)
+        ),
         presets: process.env.VERCEL ? [vercelPreset()] : [],
         future: {
           v3_lazyRouteDiscovery: false,
@@ -80,6 +105,13 @@ export default defineConfig(({ mode }) => {
       conditions: [...conditions, "browser", "development|production"],
       alias: [
         {
+          find: "@webstudio-is/prisma-client",
+          replacement: resolve(
+            __dirname,
+            "../../packages/prisma-client/src/prisma.ts"
+          ),
+        },
+        {
           find: "~",
           replacement: resolve("app"),
         },
@@ -110,6 +142,8 @@ export default defineConfig(({ mode }) => {
     },
     build: {
       commonjsOptions: {
+        // Prisma emits CommonJS outside node_modules in this workspace.
+        include: [/node_modules/, /prisma-client[/\\]src[/\\]__generated__/],
         esmExternals: true,
       },
     },

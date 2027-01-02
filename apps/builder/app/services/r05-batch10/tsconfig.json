@@ -1,0 +1,36 @@
+{
+  "extends": "../../../../../packages/tsconfig/base.json",
+  "include": [
+    "./**/*.ts",
+    "../r05-auth-guard.server.ts",
+    "../r05-auth-composition.server.ts",
+    "../r05-batch1/prisma-repositories.server.ts",
+    "../r05-batch1/resilience-and-crypto.server.ts",
+    "../../routes/api.v2.edge-esi.ts",
+    "../../routes/api.v2.rj_webstudio.edge-esi-fragment-caching-stale-while-revalidate.ts",
+    "../../routes/api.v2.geo-routing.ts",
+    "../../routes/api.v2.rj_webstudio.geo-aware-edge-routing-regional-compliance-banners.ts",
+    "../../routes/api.v2.cwv-carbon-gate.ts",
+    "../../routes/api.v2.rj_webstudio.core-web-vitals-carbon-budget-publish-gate.ts",
+    "../../routes/api.v2.locale-matrix.ts",
+    "../../routes/api.v2.rj_webstudio.visual-multi-locale-pseudo-localization-matrix.ts",
+    "../../routes/api.v2.logical-rtl-css.ts",
+    "../../routes/api.v2.rj_webstudio.automatic-css-logical-properties-rtl-mirroring.ts"
+  ],
+  "compilerOptions": {
+    "noEmit": true,
+    "skipLibCheck": true,
+    "declaration": false,
+    "emitDeclarationOnly": false,
+    "declarationDir": null,
+    "types": ["node"],
+    "paths": {
+      "~/*": ["../../*"],
+      "vitest": ["../../../../node_modules/vitest"],
+      "zod": ["../../../../node_modules/zod"],
+      "@webstudio-is/prisma-client": [
+        "../../../../../packages/prisma-client/src/prisma.ts"
+      ]
+    }
+  }
+}

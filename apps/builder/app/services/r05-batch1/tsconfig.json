@@ -1,0 +1,34 @@
+{
+  "extends": "../../../../../packages/tsconfig/base.json",
+  "include": [
+    "./**/*.ts",
+    "../r05-auth-guard.server.ts",
+    "../r05-auth-composition.server.ts",
+    "../../routes/api.v2.w3c-tokens.ts",
+    "../../routes/api.v2.rj_webstudio.w3c-design-token-system.ts",
+    "../../routes/api.v2.visual-canvas.ts",
+    "../../routes/api.v2.rj_webstudio.visual-css-grid-flexbox-canvas.ts",
+    "../../routes/api.v2.edge-ssr.ts",
+    "../../routes/api.v2.rj_webstudio.edge-ssr-static-publishing.ts",
+    "../../routes/api.v2.headless-cms.ts",
+    "../../routes/api.v2.rj_webstudio.headless-cms-graphql-binding.ts",
+    "../../routes/api.v2.component-marketplace.ts",
+    "../../routes/api.v2.rj_webstudio.component-marketplace-variants.ts"
+  ],
+  "compilerOptions": {
+    "noEmit": true,
+    "skipLibCheck": true,
+    "declaration": false,
+    "emitDeclarationOnly": false,
+    "declarationDir": null,
+    "types": ["node"],
+    "paths": {
+      "~/*": ["../../*"],
+      "vitest": ["../../../../node_modules/vitest"],
+      "zod": ["../../../../node_modules/zod"],
+      "@webstudio-is/prisma-client": [
+        "../../../../../packages/prisma-client/src/prisma.ts"
+      ]
+    }
+  }
+}

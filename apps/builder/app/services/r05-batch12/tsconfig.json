@@ -1,0 +1,35 @@
+{
+  "extends": "../../../../../packages/tsconfig/base.json",
+  "include": [
+    "./**/*.ts",
+    "../r05-auth-guard.server.ts",
+    "../r05-auth-composition.server.ts",
+    "../r05-upstream-adapter.server.ts",
+    "../../routes/api.v2.scheduling-blocks.ts",
+    "../../routes/api.v2.rj_webstudio.r18-conversion-optimized-scheduling-routing-blocks.ts",
+    "../../routes/api.v2.native-forms.ts",
+    "../../routes/api.v2.rj_webstudio.r22-native-forms-surveys-r26-lead-capture-blocks.ts",
+    "../../routes/api.v2.json-ld-graphs.ts",
+    "../../routes/api.v2.rj_webstudio.visual-schema-org-json-ld-knowledge-graph-editor.ts",
+    "../../routes/api.v2.geo-markdown-twins.ts",
+    "../../routes/api.v2.rj_webstudio.geo-llms-txt-agent-readable-markdown-twin.ts",
+    "../../routes/api.v2.wcag-auditor.ts",
+    "../../routes/api.v2.rj_webstudio.wcag-2-2-aaa-visual-auditor-auto-remediator.ts"
+  ],
+  "compilerOptions": {
+    "noEmit": true,
+    "skipLibCheck": true,
+    "declaration": false,
+    "emitDeclarationOnly": false,
+    "declarationDir": null,
+    "types": ["node"],
+    "paths": {
+      "~/*": ["../../*"],
+      "vitest": ["../../../../node_modules/vitest"],
+      "zod": ["../../../../node_modules/zod"],
+      "@webstudio-is/prisma-client": [
+        "../../../../../packages/prisma-client/src/prisma.ts"
+      ]
+    }
+  }
+}

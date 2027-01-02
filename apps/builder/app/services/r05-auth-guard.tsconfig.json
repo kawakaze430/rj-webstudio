@@ -1,0 +1,21 @@
+{
+  "extends": "../../../../packages/tsconfig/base.json",
+  "include": [
+    "r05-auth-guard.server.ts",
+    "r05-auth-composition.server.ts",
+    "r05-auth-guard.server.test.ts"
+  ],
+  "compilerOptions": {
+    "noEmit": true,
+    "declaration": false,
+    "emitDeclarationOnly": false,
+    "declarationDir": null,
+    "types": ["node"],
+    "paths": {
+      "@webstudio-is/prisma-client": [
+        "../../../../packages/prisma-client/src/prisma.ts"
+      ],
+      "vitest": ["../../node_modules/vitest"]
+    }
+  }
+}

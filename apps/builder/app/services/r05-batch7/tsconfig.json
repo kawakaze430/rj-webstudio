@@ -1,0 +1,36 @@
+{
+  "extends": "../../../../../packages/tsconfig/base.json",
+  "include": [
+    "./**/*.ts",
+    "../r05-auth-guard.server.ts",
+    "../r05-auth-composition.server.ts",
+    "../r05-batch1/prisma-repositories.server.ts",
+    "../r05-batch1/resilience-and-crypto.server.ts",
+    "../../routes/api.v2.sovereign-bundle.ts",
+    "../../routes/api.v2.rj_webstudio.air-gapped-sovereign-docker-helm-bundle.ts",
+    "../../routes/api.v2.plugin-runtime.ts",
+    "../../routes/api.v2.rj_webstudio.sandboxed-plugin-marketplace-hook-runtime.ts",
+    "../../routes/api.v2.i18n-pack.ts",
+    "../../routes/api.v2.rj_webstudio.full-i18n-rtl-regional-compliance-pack.ts",
+    "../../routes/api.v2.pwa-offline.ts",
+    "../../routes/api.v2.rj_webstudio.offline-first-responsive-pwa-push-alerts.ts",
+    "../../routes/api.v2.autonomous-agent.ts",
+    "../../routes/api.v2.rj_webstudio.self-optimizing-autonomous-domain-agent-v2.ts"
+  ],
+  "compilerOptions": {
+    "noEmit": true,
+    "skipLibCheck": true,
+    "declaration": false,
+    "emitDeclarationOnly": false,
+    "declarationDir": null,
+    "types": ["node"],
+    "paths": {
+      "~/*": ["../../*"],
+      "vitest": ["../../../../node_modules/vitest"],
+      "zod": ["../../../../node_modules/zod"],
+      "@webstudio-is/prisma-client": [
+        "../../../../../packages/prisma-client/src/prisma.ts"
+      ]
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "extends": "../../../../../packages/tsconfig/base.json",
+  "include": [
+    "./**/*.ts",
+    "../r05-auth-guard.server.ts",
+    "../r05-auth-composition.server.ts",
+    "../../routes/api.v2.print-pdf.ts",
+    "../../routes/api.v2.rj_webstudio.r01-branded-pdf-print-stylesheet-compiler.ts",
+    "../../routes/api.v2.heatmap-overlay.ts",
+    "../../routes/api.v2.rj_webstudio.r07-privacy-first-heatmaps-funnel-telemetry-overlay.ts",
+    "../../routes/api.v2.sovereign-export.ts",
+    "../../routes/api.v2.rj_webstudio.sovereign-air-gapped-zero-runtime-static-exporter.ts",
+    "../../routes/api.v2.webgl-rive-canvas.ts",
+    "../../routes/api.v2.rj_webstudio.visual-webgl-css-3d-rive-interactive-canvas.ts",
+    "../../routes/api.v2.design-system-sync.ts",
+    "../../routes/api.v2.rj_webstudio.visual-design-system-documentation-storybook-sync.ts"
+  ],
+  "compilerOptions": {
+    "noEmit": true,
+    "skipLibCheck": true,
+    "declaration": false,
+    "emitDeclarationOnly": false,
+    "declarationDir": null,
+    "types": ["node"],
+    "paths": {
+      "~/*": ["../../*"],
+      "vitest": ["../../../../node_modules/vitest"],
+      "zod": ["../../../../node_modules/zod"],
+      "@webstudio-is/prisma-client": [
+        "../../../../../packages/prisma-client/src/prisma.ts"
+      ]
+    }
+  }
+}
