@@ -1,7 +1,10 @@
+import { r05Endpoints } from "~/r05-endpoints";
 import {
   R05BatchWorkspace,
   type R05WorkspaceFeatureConfig,
 } from "~/components/r05-batch-workspace";
+
+export { loadR05Dashboard as loader } from "~/services/r05-dashboard.server";
 
 const BATCH_5_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
   {
@@ -9,8 +12,7 @@ const BATCH_5_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "Edge Caching & Singleflight",
     summary:
       "Configure edge cache keys, SWR windows, and singleflight coalescing (>= 40% P95 latency reduction).",
-    endpoint: "/api/v2/edge-caching",
-    roadmapAlias: "/api/v2/rj_webstudio/edge-caching-singleflight",
+    ...r05Endpoints[20],
     samplePayload: {
       cacheKey: "page:/pricing:v1",
       originRoute: "/pricing",
@@ -26,8 +28,7 @@ const BATCH_5_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "R11 CRDT Multiplayer",
     summary:
       "Reconcile concurrent CRDT state vectors for real-time multiplayer editing (< 40ms P95, 25 editors).",
-    endpoint: "/api/v2/crdt-multiplayer",
-    roadmapAlias: "/api/v2/rj_webstudio/r11-crdt-multiplayer",
+    ...r05Endpoints[21],
     samplePayload: {
       documentId: "doc-home-01",
       roomId: "room-atelier-01",
@@ -41,8 +42,7 @@ const BATCH_5_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "R37 Embedded Analytics",
     summary:
       "Provision embedded analytics dashboards with widget sets, cache TTL, and cron schedules (< 250ms P95).",
-    endpoint: "/api/v2/embedded-analytics",
-    roadmapAlias: "/api/v2/rj_webstudio/r37-embedded-analytics",
+    ...r05Endpoints[22],
     samplePayload: {
       dashboardId: "exec-overview-q4",
       widgetIds: ["w-cwv", "w-conversions", "w-traffic"],
@@ -55,8 +55,7 @@ const BATCH_5_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "R01 Deterministic PDF Export",
     summary:
       "Render deterministic PDF/A documents from HTML templates with page-format guarantees (< 900ms P95).",
-    endpoint: "/api/v2/pdf-export",
-    roadmapAlias: "/api/v2/rj_webstudio/r01-deterministic-pdf-export",
+    ...r05Endpoints[23],
     samplePayload: {
       templateName: "q4-executive-brief",
       htmlSource:
@@ -70,8 +69,7 @@ const BATCH_5_FEATURES: readonly R05WorkspaceFeatureConfig[] = [
     title: "R16 Feature Flags SDK",
     summary:
       "Evaluate weighted rollout feature flags and kill-switch overrides locally (< 2ms evaluation).",
-    endpoint: "/api/v2/feature-flags",
-    roadmapAlias: "/api/v2/rj_webstudio/r16-feature-flags-sdk",
+    ...r05Endpoints[24],
     samplePayload: {
       flagKey: "canvas.subgrid.v2",
       subjectKey: "user-42",
